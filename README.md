@@ -8,7 +8,7 @@ Turns a vague request or Hinglish WhatsApp chat into a website brief that shows 
 | --- | --- |
 | `contract/` | What the frontend and backend agree on. Start with [CONTRACT.md](contract/CONTRACT.md) |
 | `backend/` | Python and FastAPI. Stores nothing and never logs a chat |
-| `frontend/` | The typed API client. The review screen comes next |
+| `frontend/` | React, TypeScript and Vite. One screen: paste, review, edit, copy |
 
 ## Run the backend
 
@@ -18,6 +18,22 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
 python -m pytest
 ```
+
+## Run the screen
+
+With the backend running on port 8000, in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+npm test
+npm run build
+```
+
+`vercel.json` puts both halves on one address. `npx vercel dev --local` runs it that way on your computer.
+
+## How it works
 
 How a review is made: `parser.py` splits the chat, `claims.py` finds possible points using the phrase list in `phrases.py`, `checks.py` runs the five checks, `questions.py` writes up to five questions, and `review.py` joins them.
 
@@ -29,4 +45,4 @@ How a review is made: `parser.py` splits the chat, `claims.py` finds possible po
 
 ## AI disclosure
 
-The contract, backend code, tests and sample chats in this repository were written with Claude.
+The contract, backend and frontend code, tests and sample chats in this repository were written with Claude.
