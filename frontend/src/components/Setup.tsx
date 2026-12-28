@@ -95,25 +95,25 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
     }
   }
 
-  const step = (done: boolean, number: number) => (
-    <span className={`step ${done ? "confirmed" : "missing"}`}>
-      {number}
-      <span className="sr-only">{done ? "Done" : "To do"}</span>
-    </span>
-  );
+  const chosen = !!result && !(speakers.length > 1 && !client);
+  const dated = !!(chatDate || (result && request.chatDate));
+
+  const done = (yes: boolean) =>
+    yes && (
+      <span className="done">
+        <Tick /> Done
+      </span>
+    );
 
   return (
     <main>
       <form className="setup" onSubmit={submit} noValidate>
         <section className="sheet">
           <div className="sheet-head">
-            {step(!!result, 1)}
-            <div>
-              <h1>
-                <label htmlFor="chat">Paste the client’s chat</label>
-              </h1>
-              <p id="chat-help">A WhatsApp export or a one-line request. Keep the names, dates and line breaks.</p>
-            </div>
+            <h1>
+              <span>1</span> <label htmlFor="chat">Paste the client’s chat</label>
+            </h1>
+            <p id="chat-help">A WhatsApp export or a one-line request. Keep the names, dates and line breaks.</p>
           </div>
           <textarea
             id="chat"
@@ -156,8 +156,9 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
 
         <div className="rail">
           <fieldset className="rail-step">
-            {step(!!result && !(speakers.length > 1 && !client), 2)}
-            <legend>Who is the client?</legend>
+            <legend>
+              <span>2</span> <span>Who is the client?</span> {done(chosen)}
+            </legend>
             {speakers.length > 1 ? (
               <div className="people">
                 {speakers.map((s) => (
@@ -171,9 +172,6 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
                         onChange({ ...request, clientSpeaker: s.name });
                       }}
                     />
-                    <span className="square">
-                      <Tick />
-                    </span>
                     <span className="person-name">{s.name}</span>
                     <span className="hint">{s.messageCount === 1 ? "1 message" : `${s.messageCount} messages`}</span>
                   </label>
@@ -187,8 +185,9 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
           </fieldset>
 
           <div className="rail-step">
-            {step(!!(chatDate || (result && request.chatDate)), 3)}
-            <h2>When was it sent?</h2>
+            <h2>
+              <span>3</span> <span>When was it sent?</span> {done(dated)}
+            </h2>
             {chatDate ? (
               <p className="rail-text">
                 <strong>{longDate(chatDate)}</strong> From chat
@@ -200,9 +199,7 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
                   <input type="date" value={request.chatDate ?? ""} onChange={(e) => onChange({ ...request, chatDate: e.target.value || null })} />
                 </label>
                 {request.chatDate && (
-                  <p className="yours">
-                    Entered by you
-                  </p>
+                  <p className="yours">Entered by you</p>
                 )}
               </div>
             ) : (
@@ -225,11 +222,11 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
           </div>
 
           <div className="go">
-            <button className="go-button" type="submit" disabled={!!blocked} aria-disabled={busy} aria-describedby="setup-status">
+            <button className="button primary large" type="submit" disabled={!!blocked} aria-disabled={busy} aria-describedby="setup-status">
               <span>{busy ? "Reviewing…" : "Review chat"}</span>
               <Arrow />
             </button>
-            <p id="setup-status" role="status">
+            <p id="setup-status" className="hint" role="status">
               {blocked || (slow ? "The server is waking up. This can take a minute." : "Ready to review.")}
             </p>
             {error && (

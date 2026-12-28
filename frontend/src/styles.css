@@ -1,4 +1,4 @@
-/* Base, controls, landing and setup. Tokens are in tokens.css, the review screen in review.css. */
+/* Base, controls and landing. Tokens are in tokens.css, the other screens in setup.css and review.css. */
 @import "./tokens.css";
 
 :root {
@@ -56,6 +56,9 @@ textarea { display: block; resize: vertical; }
 ::placeholder { color: var(--muted); opacity: 1; }
 input[type="checkbox"] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0; border: 1px solid var(--outline); background: var(--sheet); cursor: pointer; }
 input[type="checkbox"]:checked { border-color: var(--cobalt); background: var(--cobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m3 8.5 3.25 3.25L13 5'/%3E%3C/svg%3E"); }
+input[type="radio"] { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--control); border-radius: 50%; background: var(--raised); cursor: pointer; }
+input[type="radio"]:checked { border: 6px solid var(--blue); background: #fff; }
+input:not([type="radio"], [type="checkbox"]):hover, textarea:hover { border-color: var(--ink); }
 .copy-words { display: grid; }
 .copy-words > span { grid-area: 1 / 1; opacity: 0; transition: opacity 150ms; }
 .copy-words > [data-on="true"] { opacity: 1; }
@@ -66,9 +69,9 @@ input[type="checkbox"]:checked { border-color: var(--cobalt); background: var(--
   border: 1px solid transparent; font: 600 13px/22px var(--body); white-space: nowrap; animation: fade 200ms var(--ease);
 }
 .label .icon { width: 12px; height: 12px; margin-left: -2px; }
-.confirmed:is(.label, .square, .step, .field) { background: var(--blue); color: #fff; }
-.unclear:is(.label, .square, .step, .field) { background: var(--yellow); color: var(--on-yellow); }
-.missing:is(.label, .square, .step) { border: 1px dashed var(--ink); }
+.confirmed:is(.label, .square, .field) { background: var(--blue); color: #fff; }
+.unclear:is(.label, .square, .field) { background: var(--yellow); color: var(--on-yellow); }
+.missing:is(.label, .square) { border: 1px dashed var(--ink); }
 .square { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius); font: 600 13px/18px var(--body); font-variant-numeric: tabular-nums; }
 .square .icon { width: 12px; height: 12px; }
 .tag { font: 600 13px/20px var(--body); font-variant-numeric: tabular-nums; }
@@ -98,49 +101,6 @@ input[type="checkbox"]:checked { border-color: var(--cobalt); background: var(--
 .field.unclear .label { background: var(--on-yellow); color: #fff; }
 .became { display: flex; justify-content: space-between; align-items: end; gap: 16px; border-top: 1px solid currentColor; padding-top: 12px; font-size: 13px; line-height: 20px; }
 .became strong { display: block; font-size: 16px; line-height: 24px; font-weight: 600; }
-
-/* ---------- paste and setup: a numbered working sheet ---------- */
-.setup { display: grid; }
-.sheet { display: flex; flex-direction: column; gap: 16px; padding: 24px var(--margin); background: var(--sheet); }
-.sheet-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: start; }
-.sheet-head p { color: var(--muted); margin-top: 4px; }
-.step { display: grid; place-items: center; width: 48px; height: 48px; font-size: 32px; line-height: 40px; font-weight: 700; padding-top: 2px; transition: background-color 200ms; }
-#chat { height: 40dvh; min-height: 200px; padding: 16px; border-width: 1px 0; border-color: var(--ink); padding-inline: 0; resize: none; }
-#chat:focus-visible { outline: none; box-shadow: inset 0 2px var(--link), inset 0 -2px var(--link); }
-.sheet-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; }
-.sheet-foot > span { margin-right: 8px; }
-.sheet-foot > .row { gap: 0; margin: 0 -12px 0 auto; }
-.rail { display: grid; align-content: start; padding: 0 var(--margin) 32px; }
-.rail-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--divider); }
-.rail-step .step { grid-row: 1 / span 2; }
-.rail-step legend, .rail-step h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
-.rail-step legend { float: left; grid-column: 2; }
-.rail-step > :last-child { grid-column: 2; }
-.rail-text { margin-top: 4px; }
-.rail-text strong { font-weight: 600; margin-right: 8px; }
-.people { margin-top: 8px; }
-.person { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; margin-left: -12px; cursor: pointer; }
-.person + .person { border-top: 1px solid var(--divider); }
-.person:hover { background: var(--hover); }
-.person input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.person .square { border: 1px solid var(--outline); }
-.person .icon { visibility: hidden; }
-.person:has(:checked) { background: var(--selected); box-shadow: inset 0 0 0 2px var(--link); }
-.person:has(:checked) .square { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
-.person:has(:checked) .icon { visibility: visible; }
-.person:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
-.person:has(:checked) .hint { color: var(--ink); }
-.person-name { flex: 1; font-weight: 500; }
-.date { display: grid; gap: 8px; }
-.rail .yours { margin-top: 8px; }
-.ai { display: flex; gap: 12px; min-height: 44px; align-items: center; }
-.rail-ai { padding: 16px 0; }
-.go { display: grid; gap: 8px; }
-.go-button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 72px; padding: 16px 24px; background: var(--cobalt); color: #fff; font-size: 24px; line-height: 32px; font-weight: 600; transition: background-color 200ms; }
-.go-button .icon { width: 24px; height: 24px; transition: transform 150ms var(--ease); }
-.go-button:not(:disabled):hover { background: var(--press); color: var(--on-press); }
-.go-button:not(:disabled):hover .icon { transform: translateX(6px); }
-.go-button:disabled { background: none; border: 1px dashed var(--outline); color: var(--muted); cursor: not-allowed; }
 
 /* ---------- dialog and toast ---------- */
 .dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-top: 4px solid var(--ink); background: var(--sheet); color: var(--ink); }
@@ -172,8 +132,6 @@ input[type="checkbox"]:checked { border-color: var(--cobalt); background: var(--
   .field { padding: 24px; }
   .field.missing { margin: 0; padding: 23px; border-width: 1px 0 0; }
   .became { flex-direction: column; align-items: start; gap: 8px; }
-  .step { width: 56px; height: 56px; font-size: 40px; }
-  .rail-step { grid-template-columns: 56px minmax(0, 1fr); }
 }
 @media (min-width: 1024px) {
   .landing-actions { grid-template-columns: auto auto; justify-content: start; }
@@ -183,13 +141,8 @@ input[type="checkbox"]:checked { border-color: var(--cobalt); background: var(--
   .field.confirmed { padding-left: max(var(--margin), calc(50vw - 600px)); }
   .field.missing { padding-right: max(var(--margin), calc(50vw - 600px)); }
   .said blockquote, .silence { font-size: 32px; line-height: 36px; }
-
-  .setup { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); min-height: calc(100dvh - var(--bar)); }
-  .sheet { padding: 32px 32px 24px max(var(--margin), calc(50vw - 600px)); }
-  #chat { flex: 1; min-height: 280px; }
-  .rail { padding: 8px max(var(--margin), calc(50vw - 600px)) 32px 32px; }
-
 }
+
 /* ---------- motion ---------- */
 @keyframes fade { from { opacity: 0; } }
 @keyframes slide { from { opacity: 0; transform: translateY(8px); } }

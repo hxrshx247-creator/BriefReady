@@ -1,7 +1,7 @@
 # Design rules
 
-Swiss International Style: type size, weight, space and rules carry the hierarchy. The review screen follows
-these rules. Setup and landing take the tokens only, until each is redrawn.
+Swiss International Style: type size, weight, space and rules carry the hierarchy. The review and setup screens follow
+these rules. The landing takes the tokens only, until it is redrawn.
 
 - **Tokens** live in `src/tokens.css`. Components never write their own colours or font sizes.
 - **Type**: Inter Tight for headings, Inter for the rest. Sizes 13, 16, 20, 28, 48, 88 only.
