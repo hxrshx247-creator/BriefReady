@@ -62,7 +62,12 @@ def _messages(body: ReviewRequest) -> list[Message]:
             return "system"
         return "client" if (m.speaker == client and client) or m.id in chat.unnamed_client else "other"
 
-    return [Message(**m.model_dump(), role=role(m)) for m in chat.messages]
+    out = [Message(**m.model_dump(), role=role(m)) for m in chat.messages]
+    if body.chat_date:
+        for m in out:
+            if m.date is None and not m.id.startswith("r"):
+                m.date = body.chat_date.isoformat()
+    return out
 
 
 _NUMBERED = re.compile(r"(?m)^[ \t]*(?:q(?:uestion)?\s*)?([1-5])[ \t]*[.):\-][ \t]*(?=\S)", re.I)

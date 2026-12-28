@@ -162,6 +162,11 @@ export interface components {
             /** Date */
             date: string | null;
             /**
+             * Time
+             * @description 24-hour HH:MM from the WhatsApp header, or null
+             */
+            time: string | null;
+            /**
              * Text
              * @description Message body word for word, without the date and name header
              */
@@ -218,6 +223,11 @@ export interface components {
             speaker: string | null;
             /** Date */
             date: string | null;
+            /**
+             * Time
+             * @description 24-hour HH:MM from the WhatsApp header, or null
+             */
+            time: string | null;
             /**
              * Text
              * @description Message body word for word, without the date and name header
@@ -289,6 +299,11 @@ export interface components {
              * @description A name from speakers. Required when needsClientChoice is true
              */
             clientSpeaker?: string | null;
+            /**
+             * Chatdate
+             * @description The day of the chat, from the user. Used for chat messages with no date of their own, never for replies, which were sent later
+             */
+            chatDate?: string | null;
             /**
              * Useai
              * @default false

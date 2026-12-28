@@ -1,4 +1,4 @@
-# BriefReady build contract, v1.0.0
+# BriefReady build contract, v1.1.0
 
 This is what the frontend and backend agree on for Round 2. The page 8 chat, the organisers' vague one-line request and the client's reply all have worked samples.
 
@@ -23,7 +23,7 @@ All JSON is camelCase. Locally the backend runs on port 8000 and the frontend on
 | --- | --- | --- | --- |
 | `GET /api/health` | nothing | `status`, `contractVersion`, `aiAvailable` | Page load. Also wakes a sleeping server |
 | `POST /api/parse` | `text`, `replies?` | `format`, `messages`, `speakers`, `needsClientChoice` | After a paste |
-| `POST /api/review` | `text`, `replies?`, `clientSpeaker?`, `useAi?` | The whole brief | Review is pressed, or a reply is added |
+| `POST /api/review` | `text`, `replies?`, `clientSpeaker?`, `chatDate?`, `useAi?` | The whole brief | Review is pressed, or a reply is added |
 
 1. The user pastes text and the frontend calls `parse`.
 2. If `needsClientChoice` is true, show the names and ask who the client is. Otherwise go straight to `review`.
@@ -39,6 +39,10 @@ Limits: 20,000 characters of text, 10 replies, 5,000 characters per reply.
 - Two or more names: `clientSpeaker` is required and must match a name exactly.
 - A reply with no names is the client's. A reply pasted with names is split like the chat, so a freelancer's line inside it is still not the client's.
 - Names from the chat and the replies are counted together.
+
+Each message has a `date` (`YYYY-MM-DD`) and a `time` (24-hour `HH:MM`), taken from the WhatsApp header, or `null`.
+
+`chatDate` is optional: the day of the chat, entered by the user. It fills in `date` for chat messages that have none, so "kal" can become a real day in the question. It never overrides a date in the chat, never applies to replies (they were sent later), and never confirms anything. `parse` does not take it.
 
 Each message in a review has a `role`: `client`, `other` or `system` (a notice such as `<Media omitted>`, which is never evidence).
 
@@ -88,8 +92,10 @@ Others appear only when mentioned: `feature.<slug>` counts towards `pages_featur
 Keep the server's answer untouched and store changes beside it, using the shapes in `frontend/src/api/draft.ts`.
 
 - To mark an answer that a numbered reply gives ("2. abhi nahi"), the backend uses the questions it generated itself, so keep their order when the user copies them.
-- An edited or added line shows "Added by you". It never changes a status or the count, because only the client's words can confirm something.
-- After a new review, edits stay on the lines with the same id. If the server now has a confirmed value for an edited line, show both and let the user choose.
+- An edited or added line shows "Added by you".
+- **An edit can never make anything Confirmed.** Only the client's words can.
+- Editing a Confirmed value shows it as Unclear, because the quote no longer backs it. The frontend works this out on screen: the label, group, count, readiness and checklist all follow, and "Use the client's words" restores the confirmed value. The server's answer is not changed, and edits are never sent to the server.
+- After a new review, edits stay on the lines with the same id. If the server now has a confirmed value for an edited line, the edit still counts as Unclear. Show both and let the user choose.
 - Hide the edits for ids that are gone, but do not delete them.
 
 **Copied brief**, in this order, leaving out empty sections: Confirmed, Not included, Unclear (with the quote), Still missing, Deliverables, Questions for the client, Original request word for word. Edited lines end with "(added by you)". The brief, checklist and questions each have their own copy button too.

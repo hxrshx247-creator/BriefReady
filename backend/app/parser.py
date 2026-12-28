@@ -9,7 +9,7 @@ from .contract import ParsedMessage, ParseRequest, ParseResponse, Speaker
 _INVISIBLE = "\u200e\u200f\u202a\u202b\u202c\ufeff"
 _I = f"[{_INVISIBLE}]*"
 _DATE = r"(?P<d>\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4})"
-_TIME = r"\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s*[ap]\.?\s?m\.?)?"
+_TIME = r"(?P<h>\d{1,2})[:.](?P<min>\d{2})(?:[:.]\d{2})?(?:\s*(?P<ap>[ap])\.?\s?m\.?)?"
 _HEADERS = [
     re.compile(rf"^{_I}{_DATE},?\s+{_TIME}\s+[-–]\s+(?P<rest>.*)$", re.I),  # Android export
     re.compile(rf"^{_I}\[{_DATE},?\s+{_TIME}\]\s*(?P<rest>.*)$", re.I),  # iPhone export
@@ -43,6 +43,7 @@ _FIELD_WORDS = set(
 class Row:
     speaker: str | None
     date: str | None
+    time: str | None
     text: str
     system: bool
 
@@ -65,6 +66,14 @@ def _iso_dates(raw: list[str]) -> dict[str, str | None]:
     return out
 
 
+def _clock(head: re.Match) -> str | None:
+    """'10:05 pm' -> '22:05'"""
+    hour, minute, half = int(head["h"]), int(head["min"]), (head["ap"] or "").lower()
+    if half and 1 <= hour <= 12:
+        hour = hour % 12 + (12 if half == "p" else 0)
+    return f"{hour:02}:{minute:02}" if hour < 24 and minute < 60 else None
+
+
 def _whatsapp(lines: list[str]) -> list[Row]:
     dates = _iso_dates([m["d"] for line in lines if (m := _header(line))])
     rows: list[Row] = []
@@ -73,13 +82,13 @@ def _whatsapp(lines: list[str]) -> list[Row]:
         if head:
             named = _NAME.match(head["rest"])
             if named:
-                rows.append(Row(named["name"].strip(), dates[head["d"]], named["text"], False))
+                rows.append(Row(named["name"].strip(), dates[head["d"]], _clock(head), named["text"], False))
             else:
-                rows.append(Row(None, dates[head["d"]], head["rest"], True))
+                rows.append(Row(None, dates[head["d"]], _clock(head), head["rest"], True))
         elif rows:
             rows[-1].text += "\n" + line
         elif line.strip():
-            rows.append(Row(None, None, line, False))
+            rows.append(Row(None, None, None, line, False))
     return rows
 
 
@@ -108,11 +117,11 @@ def _labelled(lines: list[str], known: set[str]) -> list[Row] | None:
     for line in lines:
         m = _label(line)
         if m:
-            rows.append(Row(m["name"], None, m["text"], False))
+            rows.append(Row(m["name"], None, None, m["text"], False))
         elif rows:
             rows[-1].text += "\n" + line
         elif line.strip():
-            rows.append(Row(None, None, line, False))
+            rows.append(Row(None, None, None, line, False))
     return rows
 
 
@@ -124,7 +133,7 @@ def split(text: str, known: set[str] = frozenset()) -> tuple[str, list[Row]]:
     elif rows := _labelled(lines, known):
         kind = "labelled"
     else:
-        kind, rows = "plain", [Row(None, None, text, False)]
+        kind, rows = "plain", [Row(None, None, None, text, False)]
     for row in rows:
         row.text = row.text.strip()
         row.system = row.system or bool(_NOTICE.match(row.text))
@@ -151,7 +160,7 @@ def read(body: ParseRequest) -> Chat:
         for n, r in enumerate(rows, 1):
             messages.append(
                 ParsedMessage(
-                    id=f"{prefix}{n}", speaker=r.speaker, date=r.date, text=r.text, system=r.system
+                    id=f"{prefix}{n}", speaker=r.speaker, date=r.date, time=r.time, text=r.text, system=r.system
                 )
             )
             if nobody_named and not r.system:

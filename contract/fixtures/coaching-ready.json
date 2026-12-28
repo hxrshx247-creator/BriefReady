@@ -4,6 +4,7 @@
     "text": "Client: Hi 👋🏽 3 pages chahiye: Home, Classes, Contact\nClient: Text aur photos main dungi 📸 20 February 2027 tak live chahiye\nClient: Budget ₹15,000 fixed, domain aur hosting included, dono aap lena\nMe: 2 rounds of changes, aur final approval aapka?\nClient: Haan 👍 done",
     "replies": [],
     "clientSpeaker": "Client",
+    "chatDate": null,
     "useAi": false
   },
   "parse": {
@@ -13,6 +14,7 @@
         "id": "m1",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Hi 👋🏽 3 pages chahiye: Home, Classes, Contact",
         "system": false
       },
@@ -20,6 +22,7 @@
         "id": "m2",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Text aur photos main dungi 📸 20 February 2027 tak live chahiye",
         "system": false
       },
@@ -27,6 +30,7 @@
         "id": "m3",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Budget ₹15,000 fixed, domain aur hosting included, dono aap lena",
         "system": false
       },
@@ -34,6 +38,7 @@
         "id": "m4",
         "speaker": "Me",
         "date": null,
+        "time": null,
         "text": "2 rounds of changes, aur final approval aapka?",
         "system": false
       },
@@ -41,6 +46,7 @@
         "id": "m5",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Haan 👍 done",
         "system": false
       }
@@ -63,6 +69,7 @@
         "id": "m1",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Hi 👋🏽 3 pages chahiye: Home, Classes, Contact",
         "system": false,
         "role": "client"
@@ -71,6 +78,7 @@
         "id": "m2",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Text aur photos main dungi 📸 20 February 2027 tak live chahiye",
         "system": false,
         "role": "client"
@@ -79,6 +87,7 @@
         "id": "m3",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Budget ₹15,000 fixed, domain aur hosting included, dono aap lena",
         "system": false,
         "role": "client"
@@ -87,6 +96,7 @@
         "id": "m4",
         "speaker": "Me",
         "date": null,
+        "time": null,
         "text": "2 rounds of changes, aur final approval aapka?",
         "system": false,
         "role": "other"
@@ -95,6 +105,7 @@
         "id": "m5",
         "speaker": "Client",
         "date": null,
+        "time": null,
         "text": "Haan 👍 done",
         "system": false,
         "role": "client"

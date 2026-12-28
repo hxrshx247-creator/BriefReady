@@ -4,13 +4,14 @@ Python uses snake_case, JSON uses camelCase. The validators below are the last
 line of the Evidence Lock: a response that breaks a rule cannot be built.
 """
 
+import datetime as dt
 import re
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "1.1.0"
 MAX_TEXT = 20_000
 MAX_REPLY = 5_000
 MAX_REPLIES = 10
@@ -122,6 +123,9 @@ class ParsedMessage(Wire):
     id: str = Field(description="m1, m2… for the chat; r1.1, r1.2, r2.1… for replies")
     speaker: str | None = Field(description="Name as written in the chat, or null if none")
     date: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None
+    time: Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")] | None = Field(
+        description="24-hour HH:MM from the WhatsApp header, or null"
+    )
     text: str = Field(description="Message body word for word, without the date and name header")
     system: bool = Field(description="A WhatsApp notice such as '<Media omitted>', not speech")
 
@@ -165,6 +169,11 @@ class ParseResponse(Wire):
 class ReviewRequest(ParseRequest):
     client_speaker: str | None = Field(
         default=None, description="A name from speakers. Required when needsClientChoice is true"
+    )
+    chat_date: dt.date | None = Field(
+        default=None,
+        description="The day of the chat, from the user. Used for chat messages with no date of "
+        "their own, never for replies, which were sent later",
     )
     use_ai: bool = False
 

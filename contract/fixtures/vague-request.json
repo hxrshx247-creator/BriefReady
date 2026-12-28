@@ -4,6 +4,7 @@
     "text": "Build a modern website for my bakery quickly. Something simple, like Zomato.",
     "replies": [],
     "clientSpeaker": null,
+    "chatDate": null,
     "useAi": false
   },
   "parse": {
@@ -13,6 +14,7 @@
         "id": "m1",
         "speaker": null,
         "date": null,
+        "time": null,
         "text": "Build a modern website for my bakery quickly. Something simple, like Zomato.",
         "system": false
       }
@@ -26,6 +28,7 @@
         "id": "m1",
         "speaker": null,
         "date": null,
+        "time": null,
         "text": "Build a modern website for my bakery quickly. Something simple, like Zomato.",
         "system": false,
         "role": "client"

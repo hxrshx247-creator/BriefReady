@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "BriefReady API",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/api/health": {
@@ -373,6 +373,19 @@
             ],
             "title": "Date"
           },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time",
+            "description": "24-hour HH:MM from the WhatsApp header, or null"
+          },
           "text": {
             "type": "string",
             "title": "Text",
@@ -399,6 +412,7 @@
           "id",
           "speaker",
           "date",
+          "time",
           "text",
           "system",
           "role"
@@ -503,6 +517,19 @@
             ],
             "title": "Date"
           },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time",
+            "description": "24-hour HH:MM from the WhatsApp header, or null"
+          },
           "text": {
             "type": "string",
             "title": "Text",
@@ -520,6 +547,7 @@
           "id",
           "speaker",
           "date",
+          "time",
           "text",
           "system"
         ],
@@ -667,6 +695,19 @@
             ],
             "title": "Clientspeaker",
             "description": "A name from speakers. Required when needsClientChoice is true"
+          },
+          "chatDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chatdate",
+            "description": "The day of the chat, from the user. Used for chat messages with no date of their own, never for replies, which were sent later"
           },
           "useAi": {
             "type": "boolean",

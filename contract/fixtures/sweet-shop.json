@@ -4,6 +4,7 @@
     "text": "12/01/26, 10:00 am - Ravi Sweets: Home, menu aur contact page chahiye\n12/01/26, 10:01 am - Harsha: Online ordering bhi chahiye?\n12/01/26, 10:02 am - Ravi Sweets: Dekhte hain\n12/01/26, 10:03 am - Ravi Sweets: Photos main bhej dunga. Kal tak ho jayega?\n12/01/26, 10:04 am - Harsha: Hosting main arrange kar dunga\n12/01/26, 10:05 am - Ravi Sweets: Budget 8-10k",
     "replies": [],
     "clientSpeaker": "Ravi Sweets",
+    "chatDate": null,
     "useAi": false
   },
   "parse": {
@@ -13,6 +14,7 @@
         "id": "m1",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:00",
         "text": "Home, menu aur contact page chahiye",
         "system": false
       },
@@ -20,6 +22,7 @@
         "id": "m2",
         "speaker": "Harsha",
         "date": "2026-01-12",
+        "time": "10:01",
         "text": "Online ordering bhi chahiye?",
         "system": false
       },
@@ -27,6 +30,7 @@
         "id": "m3",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:02",
         "text": "Dekhte hain",
         "system": false
       },
@@ -34,6 +38,7 @@
         "id": "m4",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:03",
         "text": "Photos main bhej dunga. Kal tak ho jayega?",
         "system": false
       },
@@ -41,6 +46,7 @@
         "id": "m5",
         "speaker": "Harsha",
         "date": "2026-01-12",
+        "time": "10:04",
         "text": "Hosting main arrange kar dunga",
         "system": false
       },
@@ -48,6 +54,7 @@
         "id": "m6",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:05",
         "text": "Budget 8-10k",
         "system": false
       }
@@ -70,6 +77,7 @@
         "id": "m1",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:00",
         "text": "Home, menu aur contact page chahiye",
         "system": false,
         "role": "client"
@@ -78,6 +86,7 @@
         "id": "m2",
         "speaker": "Harsha",
         "date": "2026-01-12",
+        "time": "10:01",
         "text": "Online ordering bhi chahiye?",
         "system": false,
         "role": "other"
@@ -86,6 +95,7 @@
         "id": "m3",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:02",
         "text": "Dekhte hain",
         "system": false,
         "role": "client"
@@ -94,6 +104,7 @@
         "id": "m4",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:03",
         "text": "Photos main bhej dunga. Kal tak ho jayega?",
         "system": false,
         "role": "client"
@@ -102,6 +113,7 @@
         "id": "m5",
         "speaker": "Harsha",
         "date": "2026-01-12",
+        "time": "10:04",
         "text": "Hosting main arrange kar dunga",
         "system": false,
         "role": "other"
@@ -110,6 +122,7 @@
         "id": "m6",
         "speaker": "Ravi Sweets",
         "date": "2026-01-12",
+        "time": "10:05",
         "text": "Budget 8-10k",
         "system": false,
         "role": "client"

@@ -147,3 +147,47 @@ def test_longest_input_is_quick():
     run("a, " * 6_600, replies=["1. haan"] * 10)
     run("1" * 20_000)
     assert time.perf_counter() - started < 6
+
+
+# ---------- dates and times ----------
+
+
+@pytest.mark.parametrize(
+    "stamp, expected",
+    [
+        ("12/01/26, 10:05 pm - Asha: hi", "22:05"),
+        ("12/01/26, 12:07 am - Asha: hi", "00:07"),
+        ("12/01/26, 12:07\u202fPM - Asha: hi", "12:07"),
+        ("12/01/2026, 21:30 - Asha: hi", "21:30"),
+        ("[12/01/26, 9:05:59 AM] Asha: hi", "09:05"),
+        ("[10:00 am, 12/01/2026] Asha: hi", "10:00"),
+        ("12/01/26, 25:99 - Asha: hi", None),
+        ("Asha: hi\nMe: hello", None),
+    ],
+)
+def test_time_is_read_from_the_header(stamp, expected):
+    assert run(stamp, "Asha").messages[0].time == expected
+
+
+def deadline_question(result):
+    return next(q.text.en for q in result.questions if q.id == "q.deadline.date")
+
+
+def test_chat_date_only_fills_gaps_and_only_changes_the_question():
+    body = {"text": "Kal tak website chahiye", "chatDate": "2026-12-31"}
+    dated = review(ReviewRequest.model_validate(body))
+    assert dated.messages[0].date == "2026-12-31"
+    assert "1 January" in deadline_question(dated)
+    assert status(dated, "deadline.date") == "unclear"
+
+    own_date = review(ReviewRequest.model_validate({**SHOP, "chatDate": "2026-06-01"}))
+    assert "13 January" in deadline_question(own_date)
+
+    late = review(ReviewRequest.model_validate({"text": "Website chahiye", "replies": ["kal tak"], "chatDate": "2026-12-31"}))
+    assert late.messages[-1].date is None
+    assert "January" not in deadline_question(late)
+
+
+def test_impossible_chat_date_is_refused():
+    response = client.post("/api/review", json={"text": "hi", "chatDate": "2026-02-31"})
+    assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid_request")
