@@ -201,7 +201,7 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
                 </label>
                 {request.chatDate && (
                   <p className="yours">
-                    <span className="yours-mark" /> Entered by you
+                    Entered by you
                   </p>
                 )}
               </div>

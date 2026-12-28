@@ -68,36 +68,20 @@ export function Chat({ request, view, active, replying, setReplying, onPick, onR
           const newReply = m.id.startsWith("r") && before?.id.split(".")[0] !== m.id.split(".")[0];
           const place = order(m.id);
           const on = spans.some((s) => s.item.id === active?.id);
-          const feeds = view.decisions.flatMap((d, n) => {
-            const own = spans.filter((s) => s.item.decision === d.key).map((s) => s.item.status);
-            return own.length ? [{ number: n + 1, status: own.find((s) => s !== "confirmed") ?? "confirmed" }] : [];
-          });
           return (
             <div key={m.id} className="turn">
               {newReply && <p className="separator">New reply</p>}
               {!newReply && m.date && m.date !== before?.date && <p className="separator">{longDate(m.date)}</p>}
               <div className={`message ${m.role}`} data-on={on}>
                 {m.role !== "system" && (
-                  <p className="meta">
-                    <span className="tag" data-status={on ? item?.status : undefined}>
-                      {sourceTag(m.id, view.messages)}
-                    </span>
-                    {m.role === "other" && <span className="yours-mark" />}
-                    <span>
-                      {speakerName(m)}
-                      {m.time && `, ${clock(m.time)}`}
-                    </span>
-                    {place && <strong>{place}</strong>}
-                    {feeds.length > 0 && (
-                      <span className="feeds" aria-hidden="true">
-                        {feeds.map((f) => (
-                          <span key={f.number} className={`square ${f.status}`}>
-                            {f.number}
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                  </p>
+                  <>
+                    <span className="tag">{sourceTag(m.id, view.messages)}</span>
+                    <p className="meta">
+                      <b>{speakerName(m)}</b>
+                      {m.time && <span>{clock(m.time)}</span>}
+                      {place && <strong>{place}</strong>}
+                    </p>
+                  </>
                 )}
                 <p className="words">
                   {cut(m.text, spans).map((piece) => {

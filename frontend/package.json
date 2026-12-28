@@ -10,7 +10,8 @@
     "types": "openapi-typescript ../contract/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
-    "@fontsource-variable/anek-latin": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/inter-tight": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

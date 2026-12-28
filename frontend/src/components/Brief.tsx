@@ -3,12 +3,12 @@ import type { ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
 import { briefText, OPEN_VALUE, speakerName, type Language } from "../lib/briefText";
-import { clock, editMark, groupReason, groupStatus, longDate, sectionName, sourceTag, updatedByReply, type View, type ViewItem } from "../lib/view";
+import { clock, editMark, groupReason, longDate, sectionName, sourceTag, updatedByReply, type View, type ViewItem } from "../lib/view";
 import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
 import { Pencil } from "./icons";
 import { LabelsDialog } from "./LabelsDialog";
-import { Block, Status } from "./Status";
+import { Status } from "./Status";
 import type { SetEdits } from "./Workspace";
 
 interface Props {
@@ -78,49 +78,41 @@ export function Brief({ heading, client, review, view, edits, setEdits, settledB
 
       {view.decisions.map((d, i) => {
         const items = view.items.filter((it) => it.decision === d.key);
-        const status = groupStatus(items);
         const reason = groupReason(items, view);
         return (
           <section className="decision" key={d.key} aria-labelledby={`decision-${d.key}`}>
-            <Block number={i + 1} status={status} />
-            <div className="decision-body">
-              <h2 id={`decision-${d.key}`} tabIndex={-1}>
-                {sectionName(d)}
-              </h2>
-              <p className="reason fade" key={reason}>
-                {reason}
-              </p>
-              <ul className="items">{items.map((it) => row(it))}</ul>
-            </div>
+            <h2 id={`decision-${d.key}`} tabIndex={-1}>
+              <span>{i + 1}</span> {sectionName(d)}
+            </h2>
+            <p className="reason fade" key={reason}>
+              {reason}
+            </p>
+            <ul className="items">{items.map((it) => row(it))}</ul>
           </section>
         );
       })}
 
       <section className="decision plain" aria-labelledby="also-title">
-        <div className="decision-body">
-          <h2 id="also-title">Also noted</h2>
-          <p className="reason">{others.length || edits.addedItems.length ? "Useful to know, but not part of the six decisions." : "Nothing else in the chat. Add anything you agreed elsewhere."}</p>
-          <ul className="items">
-            {others.map((it) => row(it, true))}
-            {edits.addedItems.map((i) => (
-              <li className="item" key={i.id}>
-                <div className="item-head">
-                  <p className="item-label">{i.label}</p>
-                </div>
-                <div className="item-body">
-                  <p className="value-text">{i.value}</p>
-                  <p className="yours">
-                    <span className="yours-mark" /> Added by you.{" "}
-                    <button className="link" aria-label={`Remove ${i.label}`} onClick={() => setEdits((e) => ({ ...e, addedItems: e.addedItems.filter((x) => x.id !== i.id) }))}>
-                      Remove
-                    </button>
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <AddLine setEdits={setEdits} />
-        </div>
+        <h2 id="also-title">Also noted</h2>
+        <p className="reason">{others.length || edits.addedItems.length ? "Useful to know, but not part of the six decisions." : "Nothing else in the chat. Add anything you agreed elsewhere."}</p>
+        <ul className="items">
+          {others.map((it) => row(it, true))}
+          {edits.addedItems.map((i) => (
+            <li className="item" key={i.id}>
+              <p className="item-label">{i.label}</p>
+              <div className="item-body">
+                <p className="value-text">{i.value}</p>
+                <p className="yours">
+                  Added by you.{" "}
+                  <button className="link" aria-label={`Remove ${i.label}`} onClick={() => setEdits((e) => ({ ...e, addedItems: e.addedItems.filter((x) => x.id !== i.id) }))}>
+                    Remove
+                  </button>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <AddLine setEdits={setEdits} />
       </section>
     </section>
   );
@@ -146,10 +138,8 @@ function Row({ id, item, view, explain, updated, editing, active, onEdit, onSave
   const shown = item.edit ?? item.value;
   return (
     <li className="item" id={id} data-active={active}>
-      <div className="item-head">
-        <p className="item-label">{item.label}</p>
-        <Status key={item.status} status={item.status} excluded={item.excluded} />
-      </div>
+      <p className="item-label">{item.label}</p>
+      <Status status={item.status} excluded={item.excluded} />
       <div className="item-body">
         {editing ? (
           <Editable label={item.label} start={shown ?? ""} onSave={onSave} onCancel={onCancel} />
@@ -161,16 +151,14 @@ function Row({ id, item, view, explain, updated, editing, active, onEdit, onSave
         )}
         {!editing && item.edit !== undefined && (
           <p className="yours">
-            <span className="yours-mark" /> {editMark(item)}. {item.lostQuote && `The client’s words say: ${item.value}. `}
+            {editMark(item)}. {item.lostQuote && `The client’s words say: ${item.value}. `}
             <button className="link" onClick={onReset}>
               {item.lostQuote ? "Use the client’s words" : "Remove my text"}
             </button>
           </p>
         )}
         {updated && (
-          <p className="updated">
-            <span className="reply-mark" /> Updated from reply
-          </p>
+          <p className="updated">Updated from reply</p>
         )}
         {explain && item.status === "unclear" && !item.lostQuote && <p className="hint">{item.reason.text}</p>}
         {item.evidence.length > 0 ? (
@@ -179,9 +167,7 @@ function Row({ id, item, view, explain, updated, editing, active, onEdit, onSave
               const m = view.messages.find((x) => x.id === e.messageId)!;
               return (
                 <span className="quote-line" key={`${e.messageId}-${e.start}`}>
-                  <span className="tag" data-status={active ? item.status : undefined}>
-                    {sourceTag(m.id, view.messages)}
-                  </span>{" "}
+                  <span className="tag">{sourceTag(m.id, view.messages)}</span>{" "}
                   <span className="quote-who">
                     {disputed && i === 0 && "Earlier, "}
                     {disputed && i === item.evidence.length - 1 && "Later, "}

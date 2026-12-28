@@ -1,0 +1,68 @@
+/* Design tokens. Every colour, size and duration on the page comes from here. */
+
+/* Only the Latin letters, plus a 1 KB file for the rupee sign. Other scripts use the device's own font. */
+@font-face { font-family: "Inter Tight"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Rupee"; font-weight: 100 900; font-display: swap; unicode-range: U+20B9; src: url("./fonts/inter-rupee-wght.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --paper: #f4f3ef;
+  --raised: #ffffff; /* fields and dialogs only */
+  --ink: #111318;
+  --muted: #5a5c63; /* grey text: 6.0:1. The brief's #C9C8C2 is 1.5:1, so it only draws dividers */
+  --divider: #c9c8c2;
+  --control: #76777b; /* edges of fields: 4.0:1 */
+  --blue: #1f45d6; /* actions and Confirmed, white text 7.3:1 */
+  --blue-press: #17339f;
+  --link: #1f45d6;
+  --yellow: #ffd43b; /* Unclear only, always a filled block with ink text: 13:1 */
+  --on-yellow: #111318;
+  --selected: #e4e9fb;
+  --hover: rgb(17 19 24 / 0.06);
+  --active: rgb(17 19 24 / 0.12);
+  --error: #b3261e;
+
+  --display: "Inter Tight", "Inter Rupee", system-ui, sans-serif;
+  --body: "Inter", "Inter Rupee", system-ui, sans-serif;
+  --t-13: 13px/20px var(--body);
+  --t-16: 16px/24px var(--body);
+  --t-20: 20px/28px var(--display);
+  --t-28: 28px/32px var(--display);
+  --t-48: 48px/48px var(--display);
+  --t-88: 88px/80px var(--display);
+
+  --radius: 2px;
+  --bar: 56px;
+  --margin: 16px;
+  --gutter: 24px;
+  --fast: 150ms;
+  --slow: 250ms;
+  --ease: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Names the landing and setup screens still use. They go when those screens are redrawn. */
+  --sheet: var(--raised);
+  --outline: var(--control);
+  --cobalt: var(--blue);
+  --coral: var(--ink);
+  --violet: var(--muted);
+  --navy: var(--on-yellow);
+  --press: var(--ink);
+  --on-press: var(--paper);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111318;
+  --raised: #1b1e25;
+  --ink: #f4f3ef;
+  --muted: #a9abb3;
+  --divider: #3a3d46;
+  --control: #7c7f89;
+  --blue: #3d61f0; /* #1F45D6 is 2.5:1 on black. This keeps white text at 5.0:1 */
+  --blue-press: #2f50d6;
+  --link: #8fa5ff; /* blue as text: 8.0:1 */
+  --selected: #22305f;
+  --hover: rgb(244 243 239 / 0.08);
+  --active: rgb(244 243 239 / 0.16);
+  --error: #ffb4a9;
+}
