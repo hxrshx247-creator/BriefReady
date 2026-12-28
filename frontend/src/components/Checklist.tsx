@@ -68,9 +68,7 @@ export function Checklist({ review, edits, setEdits, notify }: Props) {
                     <span>
                       {row.text}
                       {row.yours && (
-                        <span className="yours">
-                          <span className="yours-mark" /> {row.added ? "Added" : "Edited"} by you
-                        </span>
+                        <span className="yours">{row.added ? "Added" : "Edited"} by you</span>
                       )}
                     </span>
                   </label>

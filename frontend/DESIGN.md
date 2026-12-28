@@ -1,47 +1,16 @@
-# BriefReady design rules
+# Design rules
 
-Swiss grid, one typeface, and colour that always means something. The idea: a brief is only as good as the words behind it, so every decision shows its source.
+Swiss International Style: type size, weight, space and rules carry the hierarchy. All three
+screens follow these rules.
 
-## The system
-
-- **Source numbers.** Every message has one: M1, M2 in the chat, R1 in a reply. The brief cites the same number.
-- **Decision numbers.** The six decisions are 1 to 6 everywhere: the large blocks, the squares in the top bar, the squares on each message and under each question.
-- **The line.** On laptops, selecting a point draws a line from the client's message to the decision. It stays in the gutter and never crosses text.
-
-## Colour
-
-| Colour | Meaning |
-| --- | --- |
-| Cobalt `#4563E9` | Confirmed, or the main action |
-| Yellow `#F5D76E` | Unclear |
-| Dashed outline | Missing, or a step still to do |
-| Coral `#F06B4F` | Ask the client: the questions band, and what a reply changed |
-| Violet `#8A6BE8` | Not the client's words: the freelancer's messages and the user's edits |
-| Pale blue `#E8ECFC` | Selected |
-| Paper and white | The chat sits on paper, the brief is the white sheet |
-
-Status always has a word or a sign as well as a colour. Coral carries only large text. Violet carries none.
-
-## Type (Anek Latin)
-
-| Use | Size |
-| --- | --- |
-| Landing headline | Up to 136 px, 40 px on phones. Nothing else is this large |
-| Decision number | 96 px, 40 px on phones |
-| Questions heading | 40 px, 28 px on phones |
-| Screen title | 28/36 |
-| Section title, question | 20/28 |
-| Body | 16/24 |
-| Status, notes | 14/20 |
-| Sources and times | 13/18 |
-
-## Components
-
-- Square corners. No shadows, gradients or cards. Separate things with a rule, a field of colour or space.
-- One filled button for the main action, outlined for the next most useful, plain text for the rest.
-- 12 columns, 1200 px wide, split 5/7 in review and 8/4 in setup. Colour fields may run to the window edge.
-- Touch targets are at least 44 px. Text in fields is 16 px.
-
-## Motion
-
-Nothing takes longer than 200 ms, and nothing moves text on selection. The line draws and the highlight sweeps in 180 ms, status colours change in 200 ms. With reduced motion everything is instant.
+- **Tokens** live in `src/tokens.css`. Components never write their own colours or font sizes.
+- **Type**: Inter Tight for headings, Inter for the rest. Sizes 13, 16, 20, 28, 48, 88 only.
+- **Grid**: 12 columns split 5 and 7, spacing in steps of 8 (4 inside a control), corners 2px. Rows are divided by rules, never boxed.
+- **Blue** is for actions and Confirmed. **Yellow** is for Unclear and nothing else.
+- **Status** always has a sign or a word: tick, question mark, or dashed outline. Never colour alone.
+- **Your own words** are grey and step in from the left in the chat. In the brief they say "Edited by you" or "Added by you".
+- **Grey**: `--divider` draws rules only. Text uses `--muted`, field edges use `--control`.
+- **Motion**: 150 to 250ms, ease-out, opacity and transform. Colour fades only on highlights and hover. Off with reduced motion.
+- **Landing**: the scrolling story pins only where all of it fits, and stands still, finished, with reduced motion.
+- **Targets** are at least 44px high on phones. Every control shows a 2px focus ring.
+- Fonts are served from our own site, and the CSS sits in the page, so the first paint waits for nothing else.

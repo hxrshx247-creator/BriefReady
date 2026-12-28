@@ -35,7 +35,7 @@ export function LabelsDialog() {
             <dd>No words about it were found.</dd>
           </dl>
           <p>
-            <span className="yours-mark" /> marks words that are yours, not the client’s. <span className="reply-mark" /> marks what the newest reply changed.
+            “Edited by you” and “Added by you” mark words that are yours, not the client’s. “Updated from reply” marks what the newest reply changed.
           </p>
           <p>A section is Confirmed when every point in it is. If you edit a Confirmed point it becomes Unclear, because the client’s quote no longer backs it.</p>
           <form method="dialog">

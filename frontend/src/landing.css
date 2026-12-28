@@ -1,0 +1,113 @@
+/* The landing page: one very large line, then four things to watch or try. Same rules and columns as the brief. */
+
+.hero, .part, .story-frame { max-width: calc(1200px + 2 * var(--margin)); margin: 0 auto; padding-inline: var(--margin); }
+.landing :is(button, input, textarea) { scroll-margin-block: calc(var(--bar) + 16px) 24px; }
+.hero { display: grid; gap: 24px; padding-block: 32px 40px; }
+.hero h1, .part.close h2 { font: 600 var(--t-48); letter-spacing: -0.035em; }
+.hero-actions { display: grid; gap: 12px; }
+.watch { justify-self: start; }
+.proof li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; padding: 12px 0; border-top: 1px solid var(--divider); }
+.proof li:first-child { border-top: 2px solid var(--ink); }
+.proof li > :first-child { font-weight: 600; }
+.proof li > span:first-child { color: var(--muted); font-weight: 400; }
+.proof p { grid-row: 2; grid-column: 1 / -1; color: var(--muted); font: var(--t-13); }
+
+/* ---------- the chat, judged as it scrolls ---------- */
+.story-frame { display: flex; flex-direction: column; gap: 12px; padding-block: 24px; }
+.story h2, .part h2 { font: 600 var(--t-28); letter-spacing: -0.02em; }
+.numbered { display: grid; grid-template-columns: 32px minmax(0, 1fr); font-variant-numeric: tabular-nums; }
+.story-progress { height: 4px; background: var(--divider); }
+.story-progress i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 200ms var(--ease); }
+.story-columns { display: grid; gap: 16px; }
+.story li { display: grid; grid-template-columns: 32px minmax(0, 1fr); padding: 4px 0; opacity: 0; transform: translateY(8px); transition: opacity 250ms var(--ease), transform 250ms var(--ease); }
+.story li[data-on="true"] { opacity: 1; transform: none; }
+.story li .tag { line-height: 24px; color: var(--muted); }
+.story li[data-you="true"] { margin-left: 32px; color: var(--muted); }
+.story-rows { border-top: 2px solid var(--ink); }
+.story-rows li { grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; padding: 5px 0; border-bottom: 1px solid var(--divider); font-weight: 500; }
+.story-number { font: 600 var(--t-16); font-variant-numeric: tabular-nums; }
+.story small { display: none; color: var(--muted); font: var(--t-13); }
+/* Pinned only where all of it fits. LandingParts.tsx tests the same condition. */
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .story { height: 320vh; }
+  .story-frame { position: sticky; top: var(--bar); min-height: calc(100svh - var(--bar)); justify-content: center; }
+}
+
+@media (min-width: 1024px), (min-width: 768px) and (min-height: 760px) { .story small { display: block; } }
+
+/* ---------- three parts to try ---------- */
+.part { transition: opacity 250ms var(--ease), transform 250ms var(--ease); padding-bottom: 56px; }
+.part[data-waiting="true"] { opacity: 0; transform: translateY(16px); }
+.part::before { content: ""; display: block; height: 4px; margin-bottom: 24px; background: var(--ink); }
+.part-head { margin-bottom: 24px; }
+.part-head p { margin: 8px 0 0 32px; color: var(--muted); max-width: 40ch; }
+.quiz-line { animation: slide 200ms var(--ease); }
+.quiz blockquote { margin: 8px 0 24px; font: 600 var(--t-28); letter-spacing: -0.02em; text-wrap: balance; }
+.quiz-answer > p { min-height: 48px; margin-top: 16px; }
+
+.wipe { display: grid; border-block: 2px solid var(--ink); }
+.wipe > div { grid-area: 1 / 1; padding: 12px 16px; background: var(--raised); }
+.wipe > .heard { background: var(--ink); color: var(--paper); }
+.wipe > .said { clip-path: inset(0 0 0 var(--heard)); }
+.wipe h3 { font: 600 var(--t-16); padding-bottom: 8px; }
+.said h3 { text-align: right; }
+.wipe p { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--control); }
+input[type="range"] { appearance: none; display: block; margin: 0; width: 100%; height: 48px; padding: 0; border: 0; background: none; cursor: ew-resize; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: var(--control); }
+input[type="range"]::-moz-range-track { height: 4px; background: var(--control); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 24px; height: 32px; margin-top: -14px; border: 0; border-radius: var(--radius); background: var(--blue); }
+input[type="range"]::-moz-range-thumb { width: 24px; height: 32px; border: 0; border-radius: var(--radius); background: var(--blue); }
+input[type="range"]:hover::-webkit-slider-thumb { background: var(--blue-press); }
+input[type="range"]:hover::-moz-range-thumb { background: var(--blue-press); }
+
+.try { display: grid; gap: 12px; }
+.try label { font-weight: 600; }
+.try .button { white-space: normal; }
+.try-echo { min-height: 32px; margin-top: 12px; font: 600 var(--t-28); letter-spacing: -0.02em; }
+.try-echo b { font-weight: inherit; padding: 0 4px; border-radius: var(--radius); background: var(--yellow); color: var(--on-yellow); animation: fade 200ms var(--ease); }
+.try li { padding: 8px 0; border-top: 1px solid var(--divider); }
+
+.part.close h2 { margin-bottom: 24px; }
+
+@media (max-width: 767px) {
+  .hero-actions .button, .close .button { width: 100%; }
+}
+@media (min-width: 768px) {
+  .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 48px; padding-top: 48px; }
+  .hero h1, .proof { grid-column: 1 / -1; }
+  .hero h1, .part.close h2 { font: 600 min(88px, 10vw) / 0.92 var(--display); letter-spacing: -0.045em; margin-left: -0.05em; }
+  .hero-actions { justify-items: start; }
+  .proof li { grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 2fr); }
+  .proof p { grid-row: 1; grid-column: 2; font: var(--t-16); }
+  .proof .label { justify-self: end; }
+  .part { padding-bottom: 96px; }
+}
+@media (min-width: 1024px) {
+  .hero { min-height: calc(100dvh - var(--bar)); align-content: space-between; padding-block: 48px 32px; }
+  .hero-actions { grid-template-columns: auto auto; justify-content: start; }
+  .hero-actions .button { padding-inline: 20px; }
+  .hero-actions > :is(.hint, .error) { grid-column: 1 / -1; }
+  .lead { max-width: 60ch; }
+  .story-frame { gap: 24px; }
+  .numbered { grid-template-columns: 48px minmax(0, 1fr); }
+  .story h2, .part h2 { font: 600 var(--t-48); letter-spacing: -0.03em; }
+  .story-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+  .story li { padding: 12px 0; }
+  .story li[data-you="true"] { margin-left: 32px; }
+  .story-chat li { border-top: 1px solid var(--divider); }
+  .story-chat li:first-child { border-top: 0; }
+  .story-rows { border-top: 0; }
+  .story-rows li { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: start; }
+  .part::before { grid-column: 1 / -1; }
+  /* The quiz turns the columns round: the client's line is the big thing. */
+  .quiz { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .quiz .part-head { grid-column: 1 / -1; }
+  .quiz blockquote { font: 600 var(--t-48); letter-spacing: -0.03em; min-height: 96px; margin-bottom: 0; }
+  .quiz-line { padding-left: 48px; }
+  .quiz-answer { padding-top: 32px; }
+  .close { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+  .part.close h2 { font-size: 88px; margin-bottom: 0; }
+  .close .button { justify-self: start; }
+  .part-head p { margin-left: 48px; }
+}

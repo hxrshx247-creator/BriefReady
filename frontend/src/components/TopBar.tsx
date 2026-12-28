@@ -14,11 +14,6 @@ export function TopBar({ theme, onTheme, onHome, children }: Props) {
     <header className="bar">
       <div className="bar-inner">
         <button className="brand" onClick={onHome} aria-label="BriefReady, start page">
-          <span className="logo" aria-hidden="true">
-            <span className="square confirmed" />
-            <span className="square unclear" />
-            <span className="square missing" />
-          </span>
           BriefReady
         </button>
         {children}
