@@ -50,7 +50,7 @@ _INNER = rf"[{_EMOJI}]+(?=[ \t]*(?:[,&+₹]|\d[\d,]*(?:\d{{3}}|k)\b|aur\b|and\b)
 _SENTENCE = re.compile(
     rf"[^\n.!?।{_EMOJI}]+(?:(?:(?<=\brs)\.|[.!?।](?![\s{_EMOJI}]|$)|{_INNER})[^\n.!?।{_EMOJI}]*)*[.!?।]*", re.I
 )
-_PAGES_HEAD = re.compile(r"^(?:\w+ ){0,2}pages?(?: \w+)?\s*:?$", re.I)
+_PAGES_HEAD = re.compile(r"^(?:\w+ ){0,2}(?:pages(?: \w+)?|page(?: list| names?)?\s*(?=:))\s*:?$", re.I)
 _CUT = re.compile(
     r"(?<!\d),|,(?!\d)|;|\s[-–—]\s"
     r"|(?<=\s)(?:but|lekin|magar)(?=\s)"
@@ -103,7 +103,7 @@ def _join_page_list(text: str, found: list[tuple[int, int]]) -> list[tuple[int, 
         if in_list and short and gap.count("\n") == 1:
             out[-1] = (out[-1][0], b)
             continue
-        in_list = bool(_PAGES_HEAD.match(text[a:b]))
+        in_list = bool(_PAGES_HEAD.match(text[a:b] + text[b : b + 2].strip()))
         out.append((a, b))
     return out
 
@@ -137,10 +137,10 @@ def is_question(c: Clause) -> bool:
 # ---------- topics ----------
 
 IMAGES = rx(r"photos?|pics?|pictures?|images?|photographs?|tasveer\w*|videos?")
-TEXT = rx(r"texts?|contents?|menu items?|menu list|menu|prices?|price list|rate list|write-?ups?|descriptions?|matter|details")
+TEXT = rx(r"texts?|contents?|menu items?|menu list|menu|prices?|price list|rate list|write-?ups?|copywriting|(?<!the )descriptions?|matter|(?<!view the )(?<!see the )(?<!view )(?<!see )(?<!more )details(?! (?:about|of|on|regarding))")
 ALL_CONTENT = rx(r"(?:all|sab|saara|sara|pura|poora|full)(?: the)?(?: kuch)? (?:content|details|cheeze\w*)|text (?:and|aur|&) (?:photos|images)")
 DOMAIN = rx(r"domains?(?: name)?")
-HOSTING = rx(r"hosting|server")
+HOSTING = rx(r"hosting|server(?![ -]?(?:side|related))")
 BUDGET = rx(r"budget|price|cost|charges?|fees?|payment|paise|paisa|rate|total|amount|quote")
 APPROVAL = rx(r"approv\w*|final (?:decision|say|call|ok|yes)|sign[ -]?off|finali[sz]e|final (?:kar(?:enge|ega|egi|unga|ungi|na))")
 REVISION = rx(r"revisions?|rounds?|iterations?|corrections?|changes?|baar changes?")
@@ -160,11 +160,12 @@ _I_DO = rx(
     r"(?:de |bhej |kar |likh |le |la |laa |provide kar |arrange kar |send kar |share kar )?(?:dunga|dungi|doonga|doongi|denge|lunga|lungi|lenge)"
     r"|bhej(?:unga|ungi|enge)|kar(?:unga|ungi|enge)|likh(?:unga|ungi|enge)"
     r"|(?:likh|bhej|kar|de|le|bana) (?:du|dun|doon)"
-    r"|(?:i|we)(?:(?:'|’)?ll| will| can| shall| am going to)(?: \w+)? (?:send|provide|give|supply|share|arrange|handle|buy|take care|write|upload|get|do|manage)"
+    r"|(?<!so )(?:i|we)(?:(?:'|’)?ll| will| can| shall| am going to)(?: \w+)? (?:send|provide|give|supply|share|arrange|handle|buy|take care|write|upload|get|do|manage)"
+    r"|(?:will be|are|is) (?:provided|supplied|shared|given)(?! by (?:you|the (?:developer|designer|freelancer)))|(?:provided|supplied) by (?:me|us)"
     r"|(?:from|by) (?:my|our) side|(?:meri|hamari|humari|apni) (?:taraf|side) se"
 )
 _YOU_DO = rx(
-    rf"(?:{YOU_WORDS})\b(?: \w+){{0,3}}? (?:lena|le lena|lo|le lo|le le|karna|kar lena|kar do|kar dena|karo|karoge|kar doge|doge|de do|dena|daal dena|dalna|likhna|likh do|likh dena|banana|bana do|dekh lena|khareed\w*|arrange|handle|manage|buy|provide|supply|write|use|find|take care|get|do|send|give"
+    rf"(?!you can see)(?:{YOU_WORDS})\b(?: \w+){{0,3}}? (?:lena|le lena|lo|le lo|le le|karna|kar lena|kar do|kar dena|karo|karoge|kar doge|doge|de do|dena|daal dena|dalna|likhna|likh do|likh dena|banana|bana do|dekh lena|khareed\w*|arrange|handle|manage|buy|provide|supply|write|use|find|take care|get|do|send|give"
     r"|(?:de |bhej |kar |likh |le )?(?:denge|lenge|karenge|bhejenge|likhenge|sambhal\w*(?: lena)?|kharid\w*(?: lena)?))"
     r"|(?:you|freelancer) (?:will|should|can|have to|need to|must|please)(?: \w+)?"
     r"|(?:please )?(?:arrange|handle|take care of|buy|manage|provide) (?:the |both |domain|hosting|it)"
@@ -245,14 +246,22 @@ def _page_names(text: str) -> list[str]:
     if head and PAGE_NAMES.search(text[head.end() :]):
         text = text[head.end() :]
     names, unknown = [], []
+    headed = bool(head and rx(r"pages(?: \w+)?").search(head[0]))
     for part in _JOIN.split(text):
         if any(p.search(part) for *_, p in FEATURES) and not PAGE_NAMES.search(part):
             continue
         clean = " ".join(re.sub(r"[^\w ]", " ", _PAGE_FILLER.sub(" ", part)).split())
         known = PAGE_NAMES.search(part)
         plain = known and set(clean.lower().split()) <= set(known[0].lower().split()) | {"photo", "image", "online", "customer"}
-        if known and (plain or rx("pages?").search(part)):
+        # "our team in developing a single page website" does not ask for a Team page.
+        near = known and not re.search(r"\bpages? about \w", part, re.I) and (
+            re.search(rf"\b{re.escape(known[0])}(?: \w+)? pages?\b", part, re.I)
+            or re.search(rf"\bpages?\b\W*(?:\w+ ){{0,2}}{re.escape(known[0])}\b", part, re.I)
+        )
+        if known and (plain or near):
             name = "Home" if known[0].lower() in ("homepage", "home page") else known[0]
+        elif known and headed and len(clean.split()) <= 3:
+            name = clean  # "pages like home, book your service, contact"
         elif known:
             continue  # "must feel like my shop" is not a Shop page
         elif clean and len(clean.split()) <= 2 and not re.search(r"\d", clean) and names:
@@ -272,9 +281,32 @@ def _page_names(text: str) -> list[str]:
     return names
 
 
+_ABOUT_TEXT = rx(r"(?:contents?|texts?|copy|write-?ups?) (?:for|of) (?:the )?\w+")
+
+
+def _maybe_pages(c: Clause, names: list[str]) -> list[Claim]:
+    """"A site with bio, topics, testimonials and contact": the words that are not known pages must not vanish."""
+    head = _LIST_START.match(c.whole)
+    if not head or len(names) < 2:
+        return []
+    out, at, done = [], head.end(), {n.lower() for n in names}
+    for m in [*_JOIN.finditer(c.whole, head.end()), None]:
+        a, b = _tidy(c.msg.text, c.sentence[0] + at, c.sentence[0] + (m.start() if m else len(c.whole)))
+        at = m.end() if m else at
+        part = c.msg.text[a:b]
+        clean = " ".join(re.sub(r"[^\w ]", " ", _PAGE_FILLER.sub(" ", part)).split()).lower()
+        if not clean or len(part.split()) > 3 or clean in done or mentions_topic(part) or SOFT.search(part) or VERB.search(part) or re.search(r"\d", part):
+            continue
+        why = "This is in a list with the pages, but it may not be a page. Check what it means."
+        out.append(claim(c, True, f"other.{'_'.join(clean.split())}", None, problem="details_missing", why=why, span=(a, b)))
+    return out
+
+
 def find_pages(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]:
     c = cs[0]
     text, (start, end) = c.whole, c.sentence
+    if _ABOUT_TEXT.search(text) and not rx("pages").search(text):
+        return []  # "written content for about, blog, faq" is about who writes, not which pages
     scope = Clause(c.msg, start, end, c.sentence)
     vague = _VAGUE_PAGES.search(text)
     count = _PAGE_COUNT.search(text)
@@ -290,6 +322,8 @@ def find_pages(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]:
         if rx("pages?").search(text) and client and not is_question(scope):
             return [claim(scope, client, "pages.list", None)]
         return []
+    if names and re.search(r"\bfor (?:our|my) (?:existing |current )?landing page", text, re.I):
+        return [claim(scope, client, "pages.list", None, why="This is about a page that already exists.", problem="details_missing")]
     if names and NEGATIVE.search(text) and not SOFT.search(text):
         return [claim(scope, client, "pages.list", None)]
     # Keep the quote to the part of the sentence that is about pages.
@@ -312,10 +346,14 @@ def find_pages(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]:
     return [claim(scope, client, "pages.list", value, names=names, count=n)]
 
 
-def find_features(cs: list[Clause], client: bool, _: set[str], pages: list[Claim]) -> list[Claim]:
+_EXISTS = rx(r"already (?:has|have|had|built|exists?)")
+_SKILL = rx(r"experienced?|exp|knowledge|background|skills?|skilled|expert(?:ise)?|familiar\w*|proficien\w+|portfolio of")
+
+
+def find_features(cs: list[Clause], client: bool, listed: bool, pages: list[Claim]) -> list[Claim]:
     out = []
     page_words = {n.lower() for p in pages for n in p.names}
-    wants = bool(DEMAND.search(cs[0].whole))
+    wants = listed or bool(DEMAND.search(cs[0].whole))
     denies = any(NEGATIVE.search(c.text) for c in cs)
     for c in cs:
         for slug, label, pattern in FEATURES:
@@ -327,6 +365,14 @@ def find_features(cs: list[Clause], client: bool, _: set[str], pages: list[Claim
             if slug in ("logo", "gallery") and (_I_DO.search(c.text) or _HAVE.search(c.text)):
                 continue  # "logo main bhej dunga" is about content, not a logo to design
             item = f"feature.{slug}"
+            if client and _EXISTS.search(c.text):
+                why = "This says it already exists, so it is not clear what has to be built."
+                out.append(claim(c, client, item, None, problem="details_missing", why=why))
+                continue
+            if client and _SKILL.search(c.text):
+                why = "This is about the freelancer's experience, so it is not clear if the website needs it."
+                out.append(claim(c, client, item, None, problem="details_missing", why=why))
+                continue
             if NEGATIVE.search(c.text) and not SOFT.search(c.text):
                 out.append(claim(c, client, item, EXCLUDED))
             elif denies and not VERB.search(c.text) and not SOFT.search(c.text):
@@ -349,6 +395,8 @@ def find_content(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]
         if ALL_CONTENT.search(c.text):
             images = text = True
         who = _doer(c.text, client)
+        if text and not who and _ABOUT_TEXT.search(c.whole) and (who := _doer(c.whole, client)):
+            c = replace(c, start=c.sentence[0], end=c.sentence[1])  # "content for about, blog, faq will be provided by me"
         # "photos aur menu, dono main dunga"
         if (images or text) and not who and i + 1 < len(cs) and SHARED.search(cs[i + 1].text) and not mentions_topic(cs[i + 1].text):
             who = _doer(cs[i + 1].text, client)
@@ -364,7 +412,7 @@ def find_content(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]
             value = "Stock photos"
         elif who:
             value = "Client supplies them" if who == "client" else "Freelancer supplies them"
-        elif images and client and _HAVE.search(c.text) and not text and not rx("few|some|kuch|thod[aei]").search(c.text):
+        elif images and client and _HAVE.search(c.text) and not text and not rx("a (?:picture|photo|image|video)|few|some|kuch|thod[aei]").search(c.text):
             value = "Client supplies them"  # "we already have all the photos"
         elif _HAVE.search(c.text) or rx(r"supply|provide|send|share|bhej\w*|likh\w*").search(c.text):
             value = None
@@ -395,7 +443,7 @@ _DUE = rx(
     r"tak|by|before|se pehle|pehle|deadline|live|launch\w*|chah?iye|chaiye|need|want|ready|deliver\w*|complete\w*"
     r"|finish\w*|khatam|done|ho ?jaye?\w*|within|mein|me|in|andar|kar do|bana do|due|date|on|final"
 )
-_NOT_DUE = rx(r"meeting|meet|call|milte|milenge|since|birthday|start\w*|shuru|open(?:ed|s|ing)|opened|baje|founded|home delivery|delivery charges?")
+_NOT_DUE = rx(r"(?:the|in) (?:last|past) (?:\w+ )?(?:days?|weeks?|months?|years?)|commitment|contract|long[- ]term|meeting|meet|call|milte|milenge|since|birthday|start\w*|shuru|open(?:ed|s|ing)|opened|baje|founded|home delivery|delivery charges?")
 _KAL = rx(r"kal|parso+n?")
 _HURRY = rx(r"jaldi(?: se jaldi)?|jald se jald|asap|quick(?:ly)?|soon|urgent(?:ly)?|fast")
 _LOOSE_DATE = rx(
@@ -472,6 +520,11 @@ def find_deadline(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim
     return out
 
 
+def _near(text: str, pattern: re.Pattern, topic: re.Match) -> bool:
+    """"We have had a drop in replies from our domain" does not say that they have a domain to use."""
+    return any(max(m.start() - topic.end(), topic.start() - m.end()) <= 40 for m in pattern.finditer(text))
+
+
 def _pair(domain, hosting) -> str:
     return "Domain and hosting" if domain and hosting else "Domain" if domain else "Hosting"
 
@@ -498,7 +551,7 @@ def find_domain_hosting(cs: list[Clause], client: bool, asked: set[str]) -> list
         problem = why = None
         if who:
             value = "Client arranges it" if who == "client" else "Freelancer arranges it"
-        elif _HAVE.search(c.text) and client:
+        elif _HAVE.search(c.text) and client and _near(c.text, _HAVE, domain or hosting):
             value = "Client already has it"
         elif included:
             value = "Included in the price"
@@ -668,7 +721,7 @@ def find_revisions(cs: list[Clause], client: bool, asked: set[str]) -> list[Clai
 _SITE = r"(?:e-?commerce |business |company |online |modern |simple |new |good |nice |professional |\w+ )?(?:web ?sites?|web ?page|landing page|online store|web app|mobile app|app|portal|site)"
 _FOR = re.compile(
     r"\b(?P<site>website|web site|site|landing page|online store|web app|mobile app|app|portal)\s+for\s+(?P<det>my|our|a|an|the)?\s*"
-    r"(?P<who>[A-Za-z][\w'’&-]*(?:\s+(?!and\b|with\b|by\b|quick|asap\b|in\b|within\b|that\b|which\b|where\b|so\b|soon\b|on\b|at\b|before\b|under\b|budget\b|fast\b|urgent|to\b|for\b|called\b|named\b|it\b|i\b|we\b)[A-Za-z][\w'’&-]*){0,3})",
+    r"(?P<who>[A-Za-z][\w'’&-]*(?:\s+(?!and\b|with\b|by\b|include|including\b|having\b|quick|asap\b|in\b|within\b|that\b|which\b|where\b|so\b|soon\b|on\b|at\b|before\b|under\b|budget\b|fast\b|urgent|to\b|for\b|as\b|or\b|called\b|named\b|it\b|i\b|we\b)[A-Za-z][\w'’&-]*){0,3})",
     re.I,
 )
 _KE_LIYE = re.compile(
@@ -687,7 +740,7 @@ def find_project(cs: list[Clause], client: bool, _: set[str]) -> list[Claim]:
         return []
     c = cs[0]
     whole = Clause(c.msg, *c.sentence, c.sentence)
-    if m := _FOR.search(whole.text):
+    if (m := _FOR.search(whole.text)) and not re.fullmatch(r"mobiles?|desktop|phones?|me|errors?|free|sale", m["who"].strip(), re.I):
         who = re.sub(r"\s+(?:please|pls|plz|sir|asap)$", "", m["who"].strip(), flags=re.I)
         det = (m["det"] or "").lower()
         if det in ("my", "our", "a", "an"):
@@ -754,15 +807,37 @@ def _left_over(whole: Clause, found: list[Claim]) -> list[Claim]:
     return out
 
 
+_LIST_HEAD = rx(r"features?|functions?|functionalit\w+|requirements?|includ(?:e|es|ing)|following|below|needs?|must have|deliver\w*")
+
+
+def _listed(msg: ParsedMessage, found: list[tuple[int, int]]) -> set[tuple[int, int]]:
+    """"I want a website with below features:" and one feature on each line: every line is asked for."""
+    out: set[tuple[int, int]] = set()
+    in_list = False
+    for at, (a, b) in enumerate(found):
+        if at:
+            gap = msg.text[found[at - 1][1] : a]
+            in_list = in_list and gap.count("\n") == 1 and len(msg.text[a:b].split()) <= 5 and not msg.text.startswith(("?", ":"), b)
+            if in_list:
+                out.add((a, b))
+                continue
+        head = msg.text[a:b]
+        in_list = bool(re.match(r"\s*[:\-–]+[ \t]*\n", msg.text[b:]) and DEMAND.search(head) and _LIST_HEAD.search(head) and not NEGATIVE.search(head) and not SOFT.search(head))
+    return out
+
+
 def find(msg: ParsedMessage, client: bool, asked: set[str]) -> list[Claim]:
     out: list[Claim] = []
     groups: dict[tuple[int, int], list[Clause]] = {}
     for c in clauses(msg):
         groups.setdefault(c.sentence, []).append(c)
+    listed = _listed(msg, list(groups)) if client else set()
     for cs in groups.values():
         found = find_project(cs, client, asked) + find_style(cs, client, asked)
         pages = find_pages(cs, client, asked)
-        features = find_features(cs, client, asked, pages)
+        if client and pages and pages[0].names:
+            pages += _maybe_pages(cs[0], pages[0].names)
+        features = find_features(cs, client, cs[0].sentence in listed, pages)
         if any(f.item == "project.type" and (f.value or "").startswith("Online store") for f in found):
             features = [f for f in features if f.item != "feature.online_store"]
         found += pages + features
@@ -770,7 +845,8 @@ def find(msg: ParsedMessage, client: bool, asked: set[str]) -> list[Claim]:
             found += finder(cs, client, asked)
         # A request nothing above understood must not vanish.
         whole = Clause(msg, *cs[0].sentence, cs[0].sentence)
-        if not found and client and DEMAND.search(whole.text) and len(whole.text.split()) >= 3 and not is_question(whole):
+        asks = DEMAND.search(whole.text) and len(whole.text.split()) >= 3 and not is_question(whole)
+        if not found and client and (asks or whole.sentence in listed):
             slug = "_".join(re.findall(r"[a-z0-9]+", whole.text.lower())[:5]) or "request"
             why = "This does not fit the usual website topics. Read it and decide what it means."
             found.append(claim(whole, client, f"other.{slug}", None, problem="details_missing", why=why))

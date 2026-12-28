@@ -29,7 +29,7 @@ LABELS = {
     "approval.person": "Final approval",
     "revisions.count": "Rounds of changes",
 }
-MAX_OTHER = 5
+MAX_OTHER = 15
 
 # What a freelancer's question is about, so a short answer such as "10k" can be placed.
 ASKED = {

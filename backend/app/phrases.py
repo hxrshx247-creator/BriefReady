@@ -16,7 +16,7 @@ SOFT = rx(
     r"|baad (?:mein|me|main)|later|maybe|may be|shaya+d|perhaps|might|probably|possibly|not sure"
     r"|pata nahi+n?|ho sakta (?:hai|h)|(?:bata(?:t[aei]|unga|ungi|enge|ta hu)|batate hain?)"
     r"|confirm kar(?:ke|unga|ungi|enge)|not decided|undecided|decide nahi+n?|tbd|to be decided"
-    r"|agar|if possible|if the budget allows|if budget allows|ho sake to?h?|optional|nice to have"
+    r"|agar|if possible|if the budget allows|if budget allows|ho sake to?h?|optional|nice to have|ideally"
     r"|puch(?:na|unga|ungi|ke|kar)|pooch(?:na|unga|ungi|ke|kar)|ask my|check with|i think|i guess"
 )
 NEGATIVE = rx(
@@ -27,7 +27,7 @@ DEMAND = rx(
     r"zar+u*o*ri|chah?[ie]+y?[ea]h?|cha?hiy?e|chaiye|need(?:s|ed)?|want(?:s|ed)?|require[ds]?|must|should|add|includ(?:e|ing)|with"
     r"|hon[ai]|rakh(?:na|o|do)|dal(?:na|o|do)|daal (?:do|dena)|laga(?:o|na| do| dena)|kar (?:do|dena)"
     r"|bana(?:o|na|ni|wana|wani| do| dena| dijiye)?|build|make|create|design|develop|please|plz|pls"
-    r"|dikh\w+|looking for|would like|has to|have to|bhi"
+    r"|dikh\w+|looking for|would like|has to|have to|bhi|essential"
 )
 # A clause that can stand by itself, so it does not borrow its meaning from a neighbour.
 VERB = rx(
@@ -83,7 +83,7 @@ RISKY: list[tuple[re.Pattern, str]] = [
         "Means something different to each person. Ask for an example.",
     ),
     (
-        rx(r"like (?:zomato|swiggy|amazon|flipkart|apple|myntra|instagram|netflix|blinkit|uber|ola|airbnb)|(?!(?:ais|wais|kais|jais)[ai]\b)\w+ jais[ai]"),
+        rx(r"like (?:this|that) (?:web ?site|site|one|link)|(?:like(?: this)?|similar to)\W{0,3}(?:https?://|www\.)\S+|model(?:l)?ed (?:up)?on|like (?:zomato|swiggy|amazon|flipkart|apple|myntra|instagram|netflix|blinkit|uber|ola|airbnb)|(?!(?:ais|wais|kais|jais)[ai]\b)\w+ jais[ai]"),
         "Could mean the look, or everything that site can do. Ask which part.",
     ),
     (rx(r"ache se|acche se|achhe se"), "Means “nicely”. There is no agreed standard."),
@@ -94,8 +94,8 @@ STYLE_MEANINGS = {RISKY[7][1], RISKY[8][1], RISKY[9][1], RISKY[10][1]}
 
 FEATURES: list[tuple[str, str, re.Pattern]] = [
     ("online_ordering", "Online ordering", rx(r"online[ -]order(?:s|ing)?|order(?:ing)? online|ordering(?: system)?|order (?:system|option|button)|place orders?")),
-    ("online_payment", "Online payment", rx(r"online (?:fees? )?payments?|payment gateway|payment option|razorpay|payments? online|accept payments?")),
-    ("online_store", "Online store", rx(r"e-?commerce|shopping cart|add to cart|online (?:store|shop)|cart")),
+    ("online_payment", "Online payment", rx(r"online (?:fees? )?payments?|payment gateway|payment option|payment gateways|razorpay|stripe|paypal|payments? online|accept payments?")),
+    ("online_store", "Online store", rx(r"e-?commerce|shopping carts?|add to cart|online (?:retail )?(?:store|shop)|(?<!-)cart")),
     ("booking", "Online booking", rx(r"(?:online |table |appointment )?booking(?: system| form)?|appointments?|book online|reservations?")),
     ("whatsapp_button", "WhatsApp button", rx(r"whats ?app (?:button|chat|link|icon)")),
     ("contact_form", "Contact form", rx(r"(?:contact|enquiry|inquiry|lead) form")),
@@ -105,7 +105,7 @@ FEATURES: list[tuple[str, str, re.Pattern]] = [
     ("map", "Location map", rx(r"(?:google |location )?maps?")),
     ("gallery", "Photo gallery", rx(r"(?:photo |image )?gallery")),
     ("login", "Login", rx(r"log ?in(?: system)?|sign ?up|user accounts?")),
-    ("admin_panel", "Admin panel", rx(r"admin(?: panel)?|dashboard|cms")),
+    ("admin_panel", "Admin panel", rx(r"(?<!sys )(?<!system )admin(?: panel)?(?! (?:tasks?|work|assistant|jobs?|staff|support))|dashboard|cms(?! pages?)")),
     ("delivery", "Home delivery", rx(r"home delivery|delivery (?:option|system|tracking)")),
     ("seo", "Search engine setup", rx(r"seo|google (?:search|ranking|pe rank)")),
     ("logo", "Logo design", rx(r"logo")),
@@ -113,7 +113,7 @@ FEATURES: list[tuple[str, str, re.Pattern]] = [
     ("social_links", "Social media links", rx(r"social media (?:links?|icons?)|insta(?:gram)? (?:links?|feed)|facebook link")),
     ("reviews", "Customer reviews", rx(r"testimonials?|customer reviews?")),
     ("live_chat", "Live chat", rx(r"live chat|chat ?bot")),
-    ("mobile_friendly", "Works on phones", rx(r"mobile[ -]?friendly|responsive|(?:works?|open|khul\w*|chal\w*) (?:well )?on (?:mobiles?|phones?)(?: phones?)?|(?:mobile|phone) (?:pe|par) (?:bhi )?(?:chal\w*|khul\w*|sahi)")),
+    ("mobile_friendly", "Works on phones", rx(r"mobile[ -]?(?:friendly|compatible|responsive)|(?<!location )responsive|(?:works?|open|khul\w*|chal\w*) (?:well )?on (?:mobiles?|phones?)(?: phones?)?|(?:mobile|phone) (?:pe|par) (?:bhi )?(?:chal\w*|khul\w*|sahi)")),
 ]
 
 PAGE_NAMES = rx(
