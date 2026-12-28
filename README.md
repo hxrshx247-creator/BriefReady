@@ -10,7 +10,7 @@ Turns a vague request or Hinglish WhatsApp chat into a website brief that shows 
 | --- | --- |
 | `contract/` | What the frontend and backend agree on. Start with [CONTRACT.md](contract/CONTRACT.md) |
 | `backend/` | Python and FastAPI. Stores nothing and never logs a chat |
-| `frontend/` | React, TypeScript and Vite. One screen: paste, review, edit, copy |
+| `frontend/` | React, TypeScript and Vite. Three screens: start, paste, review. `src/lib/view.ts` holds the section labels and the edit rule |
 
 ## Run the backend
 

@@ -1,5 +1,6 @@
-import type { Item, Message, ReviewResponse, Span } from "../api/client";
+import type { Message, ReviewResponse, Span } from "../api/client";
 import type { Edits } from "../api/draft";
+import { applyEdits, type ViewItem } from "./view";
 
 export const OPEN_VALUE = "To be confirmed";
 export type Language = "en" | "hinglish";
@@ -19,8 +20,9 @@ export function cut<T extends Pick<Span, "start" | "end">>(text: string, spans: 
   });
 }
 
+/** Confirmed points only, so a point the user has rewritten drops off. */
 export const shownDeliverables = (review: ReviewResponse, edits: Edits) => [
-  ...review.deliverables
+  ...applyEdits(review, edits).deliverables
     .filter((d) => !edits.deliverables[d.id]?.removed)
     .map((d) => {
       const edit = edits.deliverables[d.id];
@@ -43,14 +45,14 @@ export function questionsText(review: ReviewResponse, edits: Edits, language: La
 }
 
 export function briefText(review: ReviewResponse, edits: Edits, language: Language) {
+  const view = applyEdits(review, edits);
   const messages = new Map(review.messages.map((m) => [m.id, m]));
-  const line = (item: Item, withQuote: boolean) => {
-    const edit = edits.items[item.id];
+  const line = (item: ViewItem, withQuote: boolean) => {
     const quotes = item.evidence.map((e) => `   ${speakerName(messages.get(e.messageId)!)}: “${e.quote}”`);
-    return [`- ${item.label}: ${edit ?? item.value ?? OPEN_VALUE}${yours(edit !== undefined)}`, ...(withQuote ? quotes : [])].join("\n");
+    return [`- ${item.label}: ${item.edit ?? item.value ?? OPEN_VALUE}${yours(item.edit !== undefined)}`, ...(withQuote ? quotes : [])].join("\n");
   };
-  const pick = (test: (i: Item) => boolean, withQuote = true) =>
-    review.items
+  const pick = (test: (i: ViewItem) => boolean, withQuote = true) =>
+    view.items
       .filter(test)
       .map((i) => line(i, withQuote))
       .join("\n");
@@ -66,7 +68,7 @@ export function briefText(review: ReviewResponse, edits: Edits, language: Langua
     ["ORIGINAL REQUEST", review.messages.map((m) => (m.speaker ? `${m.speaker}: ${m.text}` : m.text)).join("\n")],
   ];
   return [
-    `PROJECT BRIEF\n${readinessText(review.readiness)}`,
+    `PROJECT BRIEF\n${readinessText(view.readiness)}`,
     ...sections.filter(([, body]) => body).map(([title, body]) => `${title}\n${body}`),
   ].join("\n\n");
 }

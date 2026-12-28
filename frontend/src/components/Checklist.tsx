@@ -1,20 +1,22 @@
 import { useState, type FormEvent } from "react";
 import type { ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
+import type { Toast } from "../App";
 import { checklistText, shownDeliverables } from "../lib/briefText";
+import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
-import type { SetEdits } from "./Result";
+import type { SetEdits } from "./Workspace";
 
 interface Props {
   review: ReviewResponse;
   edits: Edits;
   setEdits: SetEdits;
-  copy: (text: string, what: string) => void;
+  notify: (toast: Toast) => void;
 }
 
 type Row = ReturnType<typeof shownDeliverables>[number];
 
-export function Checklist({ review, edits, setEdits, copy }: Props) {
+export function Checklist({ review, edits, setEdits, notify }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [text, setText] = useState("");
   const rows = shownDeliverables(review, edits);
@@ -35,16 +37,17 @@ export function Checklist({ review, edits, setEdits, copy }: Props) {
   }
 
   return (
-    <section className="checklist" aria-labelledby="checklist-title">
-      <div className="section-head">
+    <section className="checklist offset" aria-labelledby="checklist-title">
+      <div>
         <h2 id="checklist-title">Deliverables checklist</h2>
+        <p className="hint">{rows.length ? "Confirmed points only. The rest join when the client settles them." : "Nothing is confirmed yet. Points join when the client settles them."}</p>
         {rows.length > 0 && (
-          <button className="button primary" onClick={() => copy(checklistText(review, edits), "Checklist")}>
+          <CopyButton text={() => checklistText(review, edits)} notify={notify}>
             Copy checklist
-          </button>
+          </CopyButton>
         )}
       </div>
-      <p className="hint">{rows.length ? "Only confirmed points are listed. Unclear ones join when the client settles them." : "Nothing is confirmed yet, so there is nothing to deliver. Points join when the client settles them."}</p>
+      <div>
       <ul>
         {rows.map((row) => (
           <li key={row.id}>
@@ -95,6 +98,7 @@ export function Checklist({ review, edits, setEdits, copy }: Props) {
           <button className="button quiet">Add</button>
         </div>
       </form>
+      </div>
     </section>
   );
 }

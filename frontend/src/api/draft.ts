@@ -11,7 +11,8 @@ export interface Draft {
   edits: Edits;
 }
 
-/** Every edit shows "Added by you". An edit never changes a status or the 6-decision count. */
+/** Every edit shows "Added by you". Editing a Confirmed value makes it Unclear, because its quote no
+ *  longer backs it (see lib/view.ts). No edit can make a point Confirmed. */
 export interface Edits {
   /** By item id: the user's replacement for `value`. */
   items: Record<string, string>;
