@@ -95,6 +95,8 @@ input:not([type="radio"], [type="checkbox"], [type="range"]):hover, textarea:hov
 .toast button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 12px 8px; margin: -12px -8px; }
 .toast :focus-visible { outline-color: #8fa5ff; }
 
+.load-failed { display: grid; justify-items: start; gap: 16px; padding: 40px var(--margin); }
+
 /* ---------- widths ---------- */
 @media (max-width: 767px) {
   .bar-inner { gap: 12px; }

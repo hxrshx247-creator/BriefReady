@@ -6,8 +6,19 @@ import "./landing.css";
 import "./setup.css";
 import "./review.css";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = document.getElementById("root")!;
+
+// The page asks for this script again when it is late or fails (vite.config.ts), so a second copy may arrive.
+if (!root.dataset.started) {
+  root.dataset.started = "true";
+  try {
+    sessionStorage.removeItem("briefready.reloaded");
+  } catch {
+    // Storage is blocked. Nothing was saved there either.
+  }
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
