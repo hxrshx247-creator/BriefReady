@@ -153,4 +153,4 @@ Keep this list for the submission.
 - Added a separate `parse` step, so the user can pick the client before the review.
 - A clear "no" from the client now counts as a settled decision and is listed as "Not included". Not yet approved. `CLEAR_NO_SETTLES` in `checks.py` switches it off.
 - A firm later reply can settle an earlier contradiction. In the plan, any contradiction stayed unclear. Not yet approved. `REPLY_SETTLES_CONTRADICTION` in `checks.py` switches it off.
-- Proposed, not decided: host both halves on Vercel instead of Vercel plus Render. Render's free servers sleep after 15 minutes and take about a minute to wake. The contract works either way.
+- Both halves are hosted on Vercel at one address, instead of Vercel plus Render. Render's free servers sleep after 15 minutes and take about a minute to wake, which a visitor would see as a stalled page.

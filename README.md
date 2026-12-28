@@ -2,6 +2,8 @@
 
 Turns a vague request or Hinglish WhatsApp chat into a website brief that shows what the client really agreed to. Built by team FORGE ONE for HackTheFuture.
 
+**Live:** https://briefready-ten-nu.vercel.app
+
 **No client quote, no confirmation.** Every point is Confirmed, Unclear or Missing, and only code in `backend/app/checks.py` can confirm one.
 
 | Folder | What is in it |
