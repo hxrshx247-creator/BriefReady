@@ -1,4 +1,5 @@
 import { Arrow } from "./icons";
+import { Limits } from "./Limits";
 import { Quiz, Reveal, Slider, Story, TryIt } from "./LandingParts";
 import { Status } from "./Status";
 import { calm } from "./Workspace";
@@ -86,6 +87,10 @@ export function Landing({ busy, onStart, onSample }: Props) {
           <p>Write what your last client wrote, or pick a line.</p>
         </div>
         <TryIt />
+      </Reveal>
+
+      <Reveal>
+        <Limits />
       </Reveal>
 
       <Reveal className="close">

@@ -98,7 +98,7 @@ def with_client_answers(claims: list[Claim], messages: list[Message]) -> list[Cl
 # ---------- check 3 ----------
 
 _FIGURE = re.compile(r"\d[\d,]*")
-_SCALED = re.compile(r"(?<!\d)(\d[\d,]{0,12}(?:\.\d{1,4})?)(?!\d)\s*(k|thousand|haza+r|lakhs?|lacs?)?\b", re.I)
+_SCALED = re.compile(r"(?<!\d)(\d[\d,]{0,12}(?:\.\d{1,4})?)(?!\d)\s*(?:st|nd|rd|th|(k|thousand|haza+r|lakhs?|lacs?))?\b", re.I)
 
 
 def details_in_quote(value: str, quote: str) -> bool:

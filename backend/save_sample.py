@@ -13,7 +13,8 @@ from app.main import app
 SAVED = Path(__file__).parents[1] / "frontend/src/lib/sampleReview.json"
 
 if __name__ == "__main__":
-    request = json.loads(SAVED.read_text("utf-8"))["request"]
-    answer = TestClient(app).post("/api/review", json=request)
-    answer.raise_for_status()
-    SAVED.write_text(json.dumps({"request": request, "review": answer.json()}, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    saved = json.loads(SAVED.read_text("utf-8"))
+    request, reply = saved["request"], saved["reply"]
+    answers = [TestClient(app).post("/api/review", json=body).raise_for_status().json() for body in (request, {**request, "replies": [reply]})]
+    saved = {"request": request, "review": answers[0], "reply": reply, "replied": answers[1]}
+    SAVED.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", "utf-8")

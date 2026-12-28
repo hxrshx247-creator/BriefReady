@@ -1,4 +1,4 @@
-"""The real rules, against the contract samples and 20 more labelled chats."""
+"""The real rules, against the contract samples and the labelled chats in chats.json."""
 
 import json
 import time
@@ -9,8 +9,9 @@ from fastapi.testclient import TestClient
 
 from app import checks
 from app.claims import Claim
-from app.contract import ReviewRequest
+from app.contract import ParseRequest, ReviewRequest
 from app.main import app
+from app.parser import parse
 from app.review import review
 
 ROOT = Path(__file__).parents[2]
@@ -209,6 +210,9 @@ def test_the_saved_sample_matches_the_real_rules():
     """The page opens this copy when the server does not answer. To renew it: python save_sample.py"""
     saved = json.loads((ROOT / "frontend/src/lib/sampleReview.json").read_text("utf-8"))
     assert client.post("/api/review", json=saved["request"]).json() == saved["review"]
+    replied = client.post("/api/review", json={**saved["request"], "replies": [saved["reply"]]}).json()
+    assert replied == saved["replied"]
+    assert replied["readiness"]["settled"] == 5
 
 
 def deadline_question(result):
@@ -233,3 +237,49 @@ def test_chat_date_only_fills_gaps_and_only_changes_the_question():
 def test_impossible_chat_date_is_refused():
     response = client.post("/api/review", json={"text": "hi", "chatDate": "2026-02-31"})
     assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid_request")
+
+
+def notes(lines):
+    return "\n".join(f"12/02/26, 5:0{i} pm - {line}" for i, line in enumerate(lines, 1))
+
+
+def test_what_could_not_be_read_is_listed():
+    text = notes([
+        "Asha: <Media omitted>", "Asha: PTT-20260212-WA0007.opus (file attached)", "Asha: IMG-1.jpg (file attached)\nHome aur menu page chahiye",
+        "Asha: This message was deleted", "Asha: Missed voice call", "Asha: sticker omitted", "Harsha: ok", "Asha: वेबसाइट मार्च तक चाहिए",
+    ])  # fmt: skip
+    result = run(text, "Asha")
+    assert [(u.message_id, u.kind) for u in result.unread] == [
+        ("m1", "media"), ("m2", "voice"), ("m3", "photo"), ("m5", "deleted"), ("m9", "script"),
+    ]  # fmt: skip
+    assert value(result, "pages.list") == "Home, Menu"  # the caption is still read
+    assert status(result, "budget.amount") == "missing"
+
+
+def test_a_client_who_only_sent_voice_notes_can_still_be_picked():
+    text = notes(["Asha: <Media omitted>", "Harsha: Dekha, thanks"])
+    assert [s.name for s in parse(ParseRequest(text=text)).speakers] == ["Asha", "Harsha"]
+    assert run(text, "Asha").readiness.settled == 0
+
+
+def test_take_back_shows_both_answers():
+    text = "Client: haan, online ordering chahiye\nMe: Ok\nClient: rehne do"
+    result = run(text, "Client")
+    item = next(i for i in result.items if i.id == "feature.online_ordering")
+    assert (item.status, item.reason.code) == ("unclear", "contradiction")
+    assert [e.quote for e in item.evidence] == ["online ordering chahiye", "rehne do"]
+    assert "“rehne do”" in next(q for q in result.questions if item.id in q.item_ids).text.en
+    assert value(run(text, "Client", ["1. 5 March\n2. Online ordering nahi chahiye"]), item.id) == "Not included"
+
+
+def test_take_back_without_a_target_is_not_guessed():
+    text = "Client: Blog aur online booking chahiye, live chat chahiye\nMe: Ok\nMe: Noted\nClient: rehne do"
+    result = run(text, "Client")
+    assert not [i for i in result.items if i.excluded]
+    assert any(i.id.startswith("other.taken_back") for i in result.items)
+
+
+@pytest.mark.parametrize("words", ["Our budget is $1500", "Budget 500 USD", "budget 1200 euros", "Budget £2,000", "tight $150 budget"])
+def test_other_money_never_becomes_rupees(words):
+    result = run(words)
+    assert status(result, "budget.amount") == "unclear"

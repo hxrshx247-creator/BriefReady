@@ -54,7 +54,13 @@ WEAK_YES = re.compile(
     r"^\W*(?:👍|🙏|ok+(?:ay)?|k|theek (?:hai|h)|thik (?:hai|h)|accha|acha|achha|hmm+|fine|great|cool|noted|sahi (?:hai|h)|no (?:problem|issue)s?)(?!\w)",
     re.I,
 )
-REFUSAL = re.compile(r"^\W*(?:nahi+n?|nai|no+|nope|na)(?!\w)(?! (?:problem|issue))", re.I)
+# "Rehne do": the client takes something back, or turns an offer down.
+_TAKE_BACK = (
+    r"(?:ab )?rehne (?:do|dijiye|de|dena)|chh?od+(?:o| do| dijiye)|leave it|drop it|skip it|forget it|scrap (?:it|that)|cancel(?: (?:it|that|karo|kar do))?"
+    r"|hata (?:do|dena|dijiye)|remove it|mat (?:karo|karna|lagao|banao)|not now|(?:ab )?(?:nahi+n?|nai) chah?iye(?: ab)?"
+)
+TAKE_BACK = re.compile(rf"^\W*(?:(?:ok(?:ay)?|accha|acha|arre|actually|phir|fir|toh?|nahi+n?|no|sorry|bhai|sir|usko|isko|wo|woh|ye|yeh|that|then)\W+)*(?:{_TAKE_BACK})(?!\w)", re.I)
+REFUSAL = re.compile(rf"^\W*(?:nahi+n?|nai|no+|nope|na)(?!\w)(?! (?:problem|issue))|{TAKE_BACK.pattern}", re.I)
 BUT = rx(r"but|lekin|magar|par|except|only if|agar|if")
 EITHER_OR = rx(r"ya|or")
 
@@ -88,7 +94,7 @@ STYLE_MEANINGS = {RISKY[7][1], RISKY[8][1], RISKY[9][1], RISKY[10][1]}
 
 FEATURES: list[tuple[str, str, re.Pattern]] = [
     ("online_ordering", "Online ordering", rx(r"online[ -]order(?:s|ing)?|order(?:ing)? online|ordering(?: system)?|order (?:system|option|button)|place orders?")),
-    ("online_payment", "Online payment", rx(r"online payments?|payment gateway|payment option|razorpay|payments? online|accept payments?")),
+    ("online_payment", "Online payment", rx(r"online (?:fees? )?payments?|payment gateway|payment option|razorpay|payments? online|accept payments?")),
     ("online_store", "Online store", rx(r"e-?commerce|shopping cart|add to cart|online (?:store|shop)|cart")),
     ("booking", "Online booking", rx(r"(?:online |table |appointment )?booking(?: system| form)?|appointments?|book online|reservations?")),
     ("whatsapp_button", "WhatsApp button", rx(r"whats ?app (?:button|chat|link|icon|integration)")),

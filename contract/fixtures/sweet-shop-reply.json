@@ -461,6 +461,7 @@
         "meaning": "Can mean yesterday or tomorrow. Ask for a date."
       }
     ],
+    "unread": [],
     "ai": "off"
   }
 }

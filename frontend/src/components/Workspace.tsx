@@ -3,12 +3,13 @@ import type { ReviewRequest, ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
 import type { Language } from "../lib/briefText";
-import { updatedByReply, type View } from "../lib/view";
+import { updatedByReply, type Status, type View } from "../lib/view";
 import { Brief } from "./Brief";
 import { Chat } from "./Chat";
 import { Connector } from "./Connector";
-import { DecisionMap } from "./DecisionMap";
+import { Counts } from "./Counts";
 import { Checklist } from "./Checklist";
+import { PrintBrief } from "./PrintBrief";
 import { Questions } from "./Questions";
 
 export type SetEdits = (change: (e: Edits) => Edits) => void;
@@ -25,7 +26,7 @@ interface Props {
   review: ReviewResponse;
   view: View;
   edits: Edits;
-  settledBefore: number | null;
+  before: View | null;
   tab: Tab;
   setTab: (tab: Tab) => void;
   setEdits: SetEdits;
@@ -33,14 +34,14 @@ interface Props {
   onReview: (request: ReviewRequest) => Promise<ReviewResponse>;
   onEditChat: () => void;
   onStartOver: () => void;
-  onJump: (key: string) => void;
+  onJump: (status: Status) => void;
 }
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const beside = () => matchMedia("(min-width: 1024px)").matches;
 const rowId = (itemId: string) => `row-${itemId}`;
 
-export function Workspace({ request, review, view, edits, settledBefore, tab, setTab, setEdits, notify, onReview, onEditChat, onStartOver, onJump }: Props) {
+export function Workspace({ request, review, view, edits, before, tab, setTab, setEdits, notify, onReview, onEditChat, onStartOver, onJump }: Props) {
   const [active, setActive] = useState<Active | null>(null);
   const [language, setLanguage] = useState<Language>("hinglish");
   const [replying, setReplying] = useState(false);
@@ -76,6 +77,17 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
   function showRow(id: string) {
     fromBrief(id);
     if (beside()) toRow(id, false);
+  }
+
+  /** To a message that could not be read, which has no row in the brief. */
+  function showMessage(id: string) {
+    setActive(null);
+    if (!beside()) setTab("chat");
+    requestAnimationFrame(() => {
+      const message = document.getElementById(`message-${id}`);
+      message?.scrollIntoView({ block: "center", behavior: beside() && !calm() ? "smooth" : "auto" });
+      message?.focus({ preventScroll: true });
+    });
   }
 
   function fromChat(id: string) {
@@ -114,7 +126,7 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
       </p>
 
       <div className="phone-only">
-        <DecisionMap view={view} onJump={onJump} />
+        <Counts items={view.items} onJump={onJump} />
       </div>
 
       <div className="split" ref={split}>
@@ -140,12 +152,14 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
           view={view}
           edits={edits}
           setEdits={setEdits}
-          settledBefore={settledBefore}
+          before={before}
           replies={request.replies?.length ?? 0}
           active={active?.id ?? null}
           rowId={rowId}
           onShowQuote={fromBrief}
           onShowRow={showRow}
+          onShowMessage={showMessage}
+          onPdf={() => window.print()}
           language={language}
           notify={notify}
         />
@@ -156,6 +170,7 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
         <Questions review={review} view={view} edits={edits} setEdits={setEdits} language={language} setLanguage={setLanguage} client={client} notify={notify} onReply={reply} />
         <Checklist review={review} edits={edits} setEdits={setEdits} notify={notify} />
       </div>
+      <PrintBrief client={client} review={review} view={view} edits={edits} />
     </main>
   );
 }

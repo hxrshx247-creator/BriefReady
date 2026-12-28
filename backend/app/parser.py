@@ -1,7 +1,7 @@
 """Splits pasted text into messages. WhatsApp exports, 'Name: text' chats, or plain text."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from .contract import ParsedMessage, ParseRequest, ParseResponse, Speaker
@@ -18,11 +18,35 @@ _HEADERS = [
 _NAME = re.compile(rf"^{_I}(?P<name>[^:\n]{{1,60}}?){_I}:(?:\s+|$)(?P<text>.*)$")
 _LABEL = re.compile(r"^\s*(?P<name>\+?[\w][\w .'&()\-]{0,39}?)\s*:\s+(?P<text>\S.*)$")
 _NOTICE = re.compile(
-    rf"^{_I}(?:<.{{0,30}}omitted>|(?:image|video|audio|sticker|gif|document|contact card) omitted"
+    rf"^{_I}(?:<.{{0,30}}omitted>|(?:image|photo|video|video note|audio|sticker|gif|document|contact card) omitted"
     r"|this message was deleted\.?|you deleted this message\.?|missed (?:voice|video) call.*"
     r"|messages and calls are end-to-end encrypted.*|null)\s*$",
     re.I,
 )
+# An attachment on the first line. Words under it are the caption, which is speech.
+_FILE = r"[^\n<>:]{1,120}\.[a-z0-9]{2,5}"
+_ATTACHED = re.compile(
+    rf"^{_I}(?:{_FILE} \((?:file attached|archivo adjunto)\)|<attached: {_FILE}>"
+    r"|[\W_]*(?:voice (?:note|message|msg)|audio (?:note|message)|voice)[\W_]*(?:\d{1,2}:\d{2})?[\W_]*)$",
+    re.I,
+)
+_EDITED = re.compile(rf"\s*{_I}<this message was edited>\s*$", re.I)
+_KINDS = [
+    ("deleted", re.compile(r"deleted (?:this )?message|message was deleted", re.I)),
+    ("voice", re.compile(r"\bvoice (?:note|message|msg)|\baudio\b|\bvoice\b|\bPTT-|\.(?:opus|m4a|mp3|ogg|aac|amr)\b", re.I)),
+    ("video", re.compile(r"\bvideo|\.(?:mp4|mov|3gp|mkv)\b", re.I)),
+    ("photo", re.compile(r"\b(?:image|photo)\b|\.(?:jpe?g|png|heic)\b", re.I)),
+    ("document", re.compile(r"\bdocument\b|\.(?:pdf|docx?|xlsx?|pptx?|txt|csv|zip)\b", re.I)),
+    ("media", re.compile(r"\bmedia\b", re.I)),
+]
+_NOTHING_LOST = re.compile(r"sticker|\bgif\b|\.(?:webp|vcf)\b|missed (?:voice|video) call|contact card", re.I)
+
+
+def unread_kind(notice: str) -> str | None:
+    """What a WhatsApp notice hides from us. None when nothing was lost."""
+    if not (_NOTICE.match(notice) or _ATTACHED.match(notice)) or _NOTHING_LOST.search(notice):
+        return None
+    return next((kind for kind, p in _KINDS if p.search(notice)), None)
 _ROLE_WORDS = {"client", "customer", "me", "freelancer", "developer", "designer", "you", "owner"}
 # "Budget: 10k" is a detail, not a person called Budget.
 _FIELD_WORDS = set(
@@ -134,10 +158,15 @@ def split(text: str, known: set[str] = frozenset()) -> tuple[str, list[Row]]:
         kind = "labelled"
     else:
         kind, rows = "plain", [Row(None, None, None, text, False)]
+    out = []
     for row in rows:
-        row.text = row.text.strip()
-        row.system = row.system or bool(_NOTICE.match(row.text))
-    return kind, [r for r in rows if r.text]
+        row.text = _EDITED.sub("", row.text).strip()
+        first, _, caption = row.text.partition("\n")
+        if not row.system and (_NOTICE.match(first) or _ATTACHED.match(first)):
+            out.append(replace(row, text=first, system=True))
+            row.text = caption.strip()
+        out.append(row)
+    return kind, [r for r in out if r.text]
 
 
 @dataclass
@@ -174,7 +203,7 @@ def read(body: ParseRequest) -> Chat:
 
     counts: dict[str, int] = {}
     for m in messages:
-        if m.speaker and not m.system:
+        if m.speaker:
             counts[m.speaker] = counts.get(m.speaker, 0) + 1
     speakers = [Speaker(name=n, message_count=c) for n, c in counts.items()]
     return Chat(kind, messages, speakers, unnamed)

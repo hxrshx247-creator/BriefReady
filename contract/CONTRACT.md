@@ -1,4 +1,4 @@
-# BriefReady build contract, v1.1.0
+# BriefReady build contract, v1.2.0
 
 This is what the frontend and backend agree on for Round 2. The page 8 chat, the organisers' vague one-line request and the client's reply all have worked samples.
 
@@ -81,6 +81,14 @@ Others appear only when mentioned: `feature.<slug>` counts towards `pages_featur
 
 `riskyPhrases` is the Kal Check: the same kind of quote plus a `meaning`, for underlining words such as "kal" and "dekhte hain".
 
+## What could not be read
+
+`unread` lists the messages the rules could not read, in chat order: `messageId` and a `kind` (`voice`, `photo`, `video`, `document`, `media` when WhatsApp did not say, `deleted`, or `script` for words not in English letters). The screen shows the list, because a decision may be in one of them. They are never evidence, and nothing is guessed from them. A caption under a photo is still read. Stickers and missed calls are not listed.
+
+A client who takes something back ("rehne do") contradicts their earlier yes. If the words do not say what is taken back, the rules use the feature just discussed, or the only one the client asked for. Otherwise the message is listed as an unclear `other` item.
+
+A budget in dollars or another currency stays unclear. It never becomes rupees.
+
 ## Checklist and questions
 
 - `deliverables` come only from confirmed items that are not excluded. If the list is empty, say that nothing is confirmed yet.
@@ -98,7 +106,7 @@ Keep the server's answer untouched and store changes beside it, using the shapes
 - After a new review, edits stay on the lines with the same id. If the server now has a confirmed value for an edited line, the edit still counts as Unclear. Show both and let the user choose.
 - Hide the edits for ids that are gone, but do not delete them.
 
-**Copied brief**, in this order, leaving out empty sections: Confirmed, Not included, Unclear (with the quote), Still missing, Deliverables, Questions for the client, Original request word for word. These lines end with "(edited by you)" or "(added by you)" to match. The brief, checklist and questions each have their own copy button too.
+**Copied brief**, in this order, leaving out empty sections: Confirmed, Not included, Unclear (with the quote), Still missing, Not read, Added by you, Deliverables, Questions for the client, Original request word for word. These lines end with "(edited by you)" or "(added by you)" to match. The brief, checklist and questions each have their own copy button too.
 
 ## Errors
 
@@ -162,3 +170,7 @@ Keep this list for the submission.
 - Both halves are hosted on Vercel at one address, instead of Vercel plus Render. Render's free servers sleep after 15 minutes and take about a minute to wake, which a visitor would see as a stalled page.
 - A budget outside the range the client gave earlier is now a contradiction. "8-10k", then "7k se zyada nahi", used to be confirmed at ₹7,000. The question names both amounts.
 - The sample chat is the plan's Ravi Sweets example plus one later message, "Budget 7k se zyada nahi". The fixtures keep the plan's six messages. If the server does not answer in 2.5 seconds, the page opens a saved result for the sample and says so.
+- The brief lists voice notes, photos, files, deleted messages and other scripts it could not read, instead of leaving them out.
+- "Haan chahiye", then "rehne do" is shown as two different answers, and the question names both.
+- The brief can be saved as a PDF with a "Client to confirm" line.
+- The screen shows how many points are confirmed, unclear and missing. The plan's count out of 6 decisions is still in the API.

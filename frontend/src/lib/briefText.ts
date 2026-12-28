@@ -1,12 +1,9 @@
 import type { Message, ReviewResponse, Span } from "../api/client";
 import type { Edits } from "../api/draft";
-import { applyEdits, type ViewItem } from "./view";
+import { applyEdits, tallyText, unreadText, type ViewItem } from "./view";
 
 export const OPEN_VALUE = "To be confirmed";
 export type Language = "en" | "hinglish";
-
-export const readinessText = (r: ReviewResponse["readiness"]) =>
-  `${r.status === "ready_to_quote" ? "Ready to quote" : "Ask first"}: ${r.settled} of ${r.total} settled`;
 
 /** "Ravi Sweets", or Client / Other person when the chat has no names. */
 export const speakerName = (m: Message) => m.speaker ?? (m.role === "client" ? "Client" : m.role === "system" ? "WhatsApp" : "Someone else");
@@ -62,13 +59,14 @@ export function briefText(review: ReviewResponse, edits: Edits, language: Langua
     ["NOT INCLUDED", pick((i) => i.excluded)],
     ["UNCLEAR", pick((i) => i.status === "unclear")],
     ["STILL MISSING", pick((i) => i.status === "missing", false)],
+    ["NOT READ", review.unread?.length ? `- ${unreadText(review.unread)}. Check them yourself.` : ""],
     ["ADDED BY YOU", edits.addedItems.map((i) => `- ${i.label}: ${i.value}`).join("\n")],
     ["DELIVERABLES", checklistText(review, edits)],
     ["QUESTIONS FOR THE CLIENT", questionsText(review, edits, language)],
     ["ORIGINAL REQUEST", review.messages.map((m) => (m.speaker ? `${m.speaker}: ${m.text}` : m.text)).join("\n")],
   ];
   return [
-    `PROJECT BRIEF\n${readinessText(view.readiness)}`,
+    `PROJECT BRIEF\n${view.readiness.status === "ready_to_quote" ? "Ready to quote" : "Ask first"}: ${tallyText(view.items)}`,
     ...sections.filter(([, body]) => body).map(([title, body]) => `${title}\n${body}`),
   ].join("\n\n");
 }

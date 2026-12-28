@@ -1,4 +1,4 @@
-import type { Decision, Item, Message, ReviewResponse } from "../api/client";
+import type { Decision, Item, Message, ReviewResponse, Unread } from "../api/client";
 import type { Edits } from "../api/draft";
 
 /** What the screen shows: the server's answer with the user's edits laid over it.
@@ -33,7 +33,7 @@ export function applyEdits(review: ReviewResponse, edits: Edits): View {
   };
 }
 
-type Status = Item["status"];
+export type Status = Item["status"];
 
 /** All Confirmed is Confirmed, all Missing is Missing, anything else is Unclear. */
 export const groupStatus = (items: { status: Status }[]): Status =>
@@ -55,7 +55,7 @@ const NOUNS: Record<string, string> = {
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const noun = (item: Item) => NOUNS[item.id] ?? lowerFirst(item.label);
-const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
+export const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
 
 function shortQuote(item: Item, view: View) {
   const fromClient = item.evidence.filter((e) => view.messages.find((m) => m.id === e.messageId)?.role === "client");
@@ -105,8 +105,49 @@ export function groupReason(items: ViewItem[], view: View): string {
   return upperFirst(parts.join("; "));
 }
 
+/** An edited chat keeps most of its messages. One shared "ok" does not make two chats the same. */
+export function isSameChat(old: Message[], text: string) {
+  const said = old.filter((m) => m.role !== "system" && !m.id.startsWith("r"));
+  return said.filter((m) => text.includes(m.text)).length * 2 > said.length;
+}
+
+/** How many points have each label. */
+export function tally(items: { status: Status }[]) {
+  const n = { confirmed: 0, unclear: 0, missing: 0 };
+  for (const i of items) n[i.status] += 1;
+  return n;
+}
+
+export const tallyText = (items: { status: Status }[]) => {
+  const n = tally(items);
+  return `${n.confirmed} confirmed, ${n.unclear} unclear, ${n.missing} missing`;
+};
+
 /** The client gave more than one answer, and both are quoted. */
 export const isDisputed = (item: Item) => item.reason.code === "contradiction" && item.evidence.length > 1;
+
+/** The client's first and last words on a point they changed their mind about. */
+export function bothAnswers(item: Item, messages: Message[]) {
+  const own = item.evidence.filter((e) => messages.find((m) => m.id === e.messageId)?.role === "client");
+  return isDisputed(item) && own.length > 1 ? { earlier: own[0], later: own[own.length - 1] } : null;
+}
+
+const KINDS: Record<Unread["kind"], [string, string]> = {
+  voice: ["voice note", "voice notes"],
+  photo: ["photo", "photos"],
+  video: ["video", "videos"],
+  document: ["document", "documents"],
+  media: ["media message", "media messages"],
+  deleted: ["deleted message", "deleted messages"],
+  script: ["message not in English letters", "messages not in English letters"],
+};
+
+/** "2 voice notes and 1 photo" */
+export function unreadText(unread: Unread[]) {
+  const counts = new Map<Unread["kind"], number>();
+  for (const u of unread) counts.set(u.kind, (counts.get(u.kind) ?? 0) + 1);
+  return list([...counts].map(([kind, n]) => `${n} ${KINDS[kind][n === 1 ? 0 : 1]}`));
+}
 
 /** Shorter section names for the page. The copied brief keeps the server's. */
 const SHORT: Partial<Record<Decision["key"], string>> = { content: "Content", budget: "Budget" };

@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { ReviewRequest, ReviewResponse } from "../api/client";
 import { errorText } from "../App";
+import { SAMPLE } from "../lib/samples";
 
 interface Props {
   request: ReviewRequest;
@@ -15,6 +16,7 @@ export function Reply({ request, open, setOpen, onReview }: Props) {
   const [error, setError] = useState("");
   const opener = useRef<HTMLButtonElement>(null);
   const replies = request.replies ?? [];
+  const sample = request.text === SAMPLE.request.text && !replies.length && text !== SAMPLE.reply;
 
   async function run(next: string[]) {
     setBusy(true);
@@ -80,6 +82,11 @@ export function Reply({ request, open, setOpen, onReview }: Props) {
         <button type="button" className="button plain" onClick={close}>
           Cancel
         </button>
+        {sample && (
+          <button type="button" className="button outline" onClick={() => setText(SAMPLE.reply)}>
+            Use a sample answer
+          </button>
+        )}
       </div>
     </form>
   );

@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
-CONTRACT_VERSION = "1.1.0"
+CONTRACT_VERSION = "1.2.0"
 MAX_TEXT = 20_000
 MAX_REPLY = 5_000
 MAX_REPLIES = 10
@@ -146,7 +146,7 @@ class ParseRequest(Wire):
 
 class Speaker(Wire):
     name: str
-    message_count: int = Field(ge=1)
+    message_count: int = Field(ge=1, description="Voice notes and photos count too")
 
 
 class ParseResponse(Wire):
@@ -256,6 +256,15 @@ class RiskyPhrase(Span):
     meaning: NonEmpty = Field(description="Why the phrase is risky, in one sentence")
 
 
+class Unread(Wire):
+    """A message the rules could not read. It may hold a decision, so the user must check it."""
+
+    message_id: str
+    kind: Literal["voice", "photo", "video", "document", "media", "deleted", "script"] = Field(
+        description="media: WhatsApp did not say what it was. script: not written in English letters"
+    )
+
+
 class ReviewResponse(Wire):
     messages: list[Message] = Field(min_length=1)
     items: list[Item]
@@ -266,6 +275,7 @@ class ReviewResponse(Wire):
         max_length=MAX_QUESTIONS, description="Most important first; show in this order"
     )
     risky_phrases: list[RiskyPhrase]
+    unread: list[Unread] = Field(description="In chat order. Never evidence, and never guessed at")
     ai: Literal["off", "used", "failed"] = Field(
         description="failed: AI was asked for but the result is from rules only"
     )
@@ -287,6 +297,8 @@ class ReviewResponse(Wire):
             message = messages.get(span.message_id)
             if not message or utf16_slice(message.text, span.start, span.end) != span.quote:
                 raise ValueError(f"quote is not in message {span.message_id}: {span.quote!r}")
+        if any(u.message_id not in messages for u in self.unread):
+            raise ValueError("unread points to a message that is not there")
         for item in self.items:
             roles = {messages[e.message_id].role for e in item.evidence}
             if item.status == "confirmed" and "client" not in roles:
@@ -324,7 +336,7 @@ class ReviewResponse(Wire):
         return self
 
     @classmethod
-    def assemble(cls, *, messages, items, deliverables, questions, risky_phrases, ai="off"):
+    def assemble(cls, *, messages, items, deliverables, questions, risky_phrases, unread=(), ai="off"):
         """Preferred constructor: derives decisions and readiness from the items."""
         decisions = []
         for key, label in DECISIONS.items():
@@ -350,6 +362,7 @@ class ReviewResponse(Wire):
             deliverables=deliverables,
             questions=questions,
             risky_phrases=risky_phrases,
+            unread=list(unread),
             ai=ai,
         )
 

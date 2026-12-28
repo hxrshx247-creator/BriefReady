@@ -80,7 +80,7 @@ export function Story() {
           <span>
             Sounds agreed.{" "}
             <span className="fade" key={String(step === LAST)}>
-              {step === LAST ? "0 of 6 settled." : "Is it?"}
+              {step === LAST ? "Nothing is ready to quote." : "Is it?"}
             </span>
           </span>
         </h2>

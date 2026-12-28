@@ -17,7 +17,7 @@
 /* A floated legend lays out like any other block. */
 .rail-step legend { float: left; }
 .rail-step legend + * { clear: both; }
-.done { display: flex; align-items: center; gap: 4px; font: 500 var(--t-13); letter-spacing: 0; animation: fade 200ms var(--ease); }
+.done { display: flex; align-items: center; gap: 4px; font: 500 var(--t-15); letter-spacing: 0; animation: fade 200ms var(--ease); }
 .done .icon { width: 12px; height: 12px; }
 .rail-text { margin: 0 0 0 32px; padding-top: 4px; color: var(--muted); }
 .rail-text strong { color: var(--ink); font-weight: 600; margin-right: 8px; }
@@ -52,4 +52,14 @@
   #chat { flex: 1; min-height: 280px; }
   /* Level with the top of the chat field. */
   .rail { padding: 128px 0 32px 24px; }
+}
+
+/* ---------- what it can read: on setup and on the landing ---------- */
+.limits { display: grid; gap: 8px; }
+.limits p { color: var(--muted); }
+.limits strong { display: block; color: var(--ink); font-weight: 600; }
+.rail .limits { border-top: 2px solid var(--ink); padding: 12px 0 24px; margin-top: 24px; }
+@media (min-width: 768px) {
+  .part .limits { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+  .part .limits h2 { grid-column: 1 / -1; }
 }
