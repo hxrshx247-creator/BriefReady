@@ -7,7 +7,7 @@ import { Setup } from "./components/Setup";
 import { TopBar } from "./components/TopBar";
 import { Workspace, type Tab } from "./components/Workspace";
 import { readinessText } from "./lib/briefText";
-import { RAVI_SWEETS } from "./lib/samples";
+import { SAMPLE } from "./lib/samples";
 import { loadDraft, saveDraft } from "./lib/storage";
 import { useTheme } from "./lib/theme";
 import { applyEdits } from "./lib/view";
@@ -21,6 +21,9 @@ type Screen = "landing" | "setup" | "review";
 const screenInUrl = (): Screen => (location.hash === "#review" ? "review" : location.hash === "#setup" ? "setup" : "landing");
 const urlOf = (screen: Screen) => (screen === "landing" ? location.pathname : `#${screen}`);
 
+/** How long the sample waits for the server before it opens the saved answer. */
+const SAMPLE_WAIT_MS = 2500;
+
 const blank = (): Draft => ({ version: 1, request: { text: "", useAi: false }, review: null, edits: emptyEdits() });
 
 export function App() {
@@ -30,7 +33,7 @@ export function App() {
   const [aiAvailable, setAiAvailable] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [settledBefore, setSettledBefore] = useState<number | null>(null);
-  const [example, setExample] = useState({ busy: false, error: "" });
+  const [opening, setOpening] = useState(false);
   const timer = useRef(0);
   const { theme, toggle } = useTheme();
 
@@ -84,21 +87,21 @@ export function App() {
     };
   }
 
-  async function tryExample() {
-    if (example.busy) return;
+  async function trySample() {
+    if (opening) return;
     const old = draft;
-    const request: ReviewRequest = { text: RAVI_SWEETS.text, clientSpeaker: RAVI_SWEETS.client, useAi: false };
-    setExample({ busy: true, error: "" });
-    try {
-      const result = await reviewChat(request);
-      setSettledBefore(null);
-      setDraft({ version: 1, request, review: result, edits: emptyEdits() });
-      go("review");
-      if (old.request.text && old.request.text !== request.text) notify({ text: "The example replaced your earlier chat.", undo: undoTo(old, old.review ? "review" : "setup") });
-      setExample({ busy: false, error: "" });
-    } catch (e) {
-      setExample({ busy: false, error: errorText(e) });
-    }
+    const { request } = SAMPLE;
+    setOpening(true);
+    const late = new Promise<null>((resolve) => window.setTimeout(resolve, SAMPLE_WAIT_MS, null));
+    const fresh = await Promise.race([reviewChat(request).catch(() => null), late]);
+    setSettledBefore(null);
+    setDraft({ version: 1, request, review: fresh ?? SAMPLE.review, edits: emptyEdits() });
+    setTab("brief");
+    go("review");
+    const replaced = old.request.text && old.request.text !== request.text;
+    const text = [fresh ? "" : "The server did not answer, so this is the saved result for the sample.", replaced ? "The sample replaced your earlier chat." : ""].filter(Boolean).join(" ");
+    if (text) notify({ text, undo: replaced ? undoTo(old, old.review ? "review" : "setup") : undefined });
+    setOpening(false);
   }
 
   function startOver(text: string) {
@@ -154,7 +157,7 @@ export function App() {
         )}
       </TopBar>
 
-      {shown === "landing" && <Landing busy={example.busy} error={example.error} onStart={() => go("setup")} onExample={tryExample} />}
+      {shown === "landing" && <Landing busy={opening} onStart={() => go("setup")} onSample={trySample} />}
       {shown === "setup" && (
         <Setup
           request={draft.request}

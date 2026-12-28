@@ -5,12 +5,11 @@ import { calm } from "./Workspace";
 
 interface Props {
   busy: boolean;
-  error: string;
   onStart: () => void;
-  onExample: () => void;
+  onSample: () => void;
 }
 
-export function Landing({ busy, error, onStart, onExample }: Props) {
+export function Landing({ busy, onStart, onSample }: Props) {
   function watch() {
     document.getElementById("story")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
     document.getElementById("story-title")?.focus({ preventScroll: true });
@@ -30,15 +29,10 @@ export function Landing({ busy, error, onStart, onExample }: Props) {
           <button className="button primary large" onClick={onStart}>
             Review a chat <Arrow />
           </button>
-          <button className="button outline large" onClick={onExample} aria-disabled={busy}>
-            {busy ? "Opening the example…" : "Try the Ravi Sweets example"}
+          <button className="button outline large" onClick={onSample} aria-disabled={busy}>
+            {busy ? "Opening the sample…" : "Try sample chat"}
           </button>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <p className="hint">No sign-in. Your chat is not stored on our server.</p>
+          <p className="hint">The sample opens a full result in one click. No sign-in, and your chat is not stored on our server.</p>
         </div>
         <ul className="proof" aria-label="How three parts of a chat become a brief">
           <li>

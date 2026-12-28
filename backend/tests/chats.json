@@ -36,5 +36,6 @@
 {"name": "portfolio", "text": "I'd like a portfolio website, no more than 3 pages. I haven't decided on hosting. Text is ready with me.", "confirmed": {}, "unclear": ["hosting.provider", "content.text"], "missing": ["budget.amount", "deadline.date"]},
 {"name": "haan ji", "text": "Me: Final approval aapke papa denge?\nClient: haan ji\nMe: Budget 15k fix?\nClient: haan ji fix", "client": "Client", "confirmed": {"budget.amount": "₹15,000", "approval.person": "The client's papa"}, "unclear": [], "missing": ["pages.list"]},
 {"name": "my cousin", "text": "Is 1 lakh enough? My cousin got it for 40k. Gallery zaroori nahi hai, WhatsApp button zaroori hai.", "confirmed": {"feature.whatsapp_button": "Included", "feature.gallery": "Not included"}, "unclear": ["budget.amount"], "missing": ["pages.list"]},
-{"name": "two dates", "text": "Website by 5th April or 10th April, whichever. You can use photos from my Instagram.", "confirmed": {"content.images": "Client supplies them"}, "unclear": ["deadline.date"], "missing": ["budget.amount"]}
+{"name": "two dates", "text": "Website by 5th April or 10th April, whichever. You can use photos from my Instagram.", "confirmed": {"content.images": "Client supplies them"}, "unclear": ["deadline.date"], "missing": ["budget.amount"]},
+{"name": "range, then a lower amount", "text": "Client: Budget 8-10k\nMe: ok\nClient: Budget 7k se zyada nahi", "client": "Client", "confirmed": {}, "unclear": ["budget.amount"], "missing": []}
 ]

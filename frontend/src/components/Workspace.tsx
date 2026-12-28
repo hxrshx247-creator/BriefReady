@@ -72,6 +72,12 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
     if (!beside()) setTab("chat");
   }
 
+  /** From the top of the brief: the row and its quotes together, or the chat on a phone. */
+  function showRow(id: string) {
+    fromBrief(id);
+    if (beside()) toRow(id, false);
+  }
+
   function fromChat(id: string) {
     setActive({ id, from: "chat" });
     if (!beside()) setTab("brief");
@@ -139,6 +145,7 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
           active={active?.id ?? null}
           rowId={rowId}
           onShowQuote={fromBrief}
+          onShowRow={showRow}
           language={language}
           notify={notify}
         />
