@@ -92,13 +92,13 @@ Others appear only when mentioned: `feature.<slug>` counts towards `pages_featur
 Keep the server's answer untouched and store changes beside it, using the shapes in `frontend/src/api/draft.ts`.
 
 - To mark an answer that a numbered reply gives ("2. abhi nahi"), the backend uses the questions it generated itself, so keep their order when the user copies them.
-- An edited or added line shows "Added by you".
+- A Confirmed value or a deliverable that the user rewords shows "Edited by you". A gap the user fills, or a line they add, shows "Added by you".
 - **An edit can never make anything Confirmed.** Only the client's words can.
 - Editing a Confirmed value shows it as Unclear, because the quote no longer backs it. The frontend works this out on screen: the label, group, count, readiness and checklist all follow, and "Use the client's words" restores the confirmed value. The server's answer is not changed, and edits are never sent to the server.
 - After a new review, edits stay on the lines with the same id. If the server now has a confirmed value for an edited line, the edit still counts as Unclear. Show both and let the user choose.
 - Hide the edits for ids that are gone, but do not delete them.
 
-**Copied brief**, in this order, leaving out empty sections: Confirmed, Not included, Unclear (with the quote), Still missing, Deliverables, Questions for the client, Original request word for word. Edited lines end with "(added by you)". The brief, checklist and questions each have their own copy button too.
+**Copied brief**, in this order, leaving out empty sections: Confirmed, Not included, Unclear (with the quote), Still missing, Deliverables, Questions for the client, Original request word for word. These lines end with "(edited by you)" or "(added by you)" to match. The brief, checklist and questions each have their own copy button too.
 
 ## Errors
 
