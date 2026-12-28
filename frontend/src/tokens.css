@@ -10,7 +10,7 @@
   --paper: #f4f3ef;
   --raised: #ffffff; /* fields and dialogs only */
   --ink: #111318;
-  --muted: #3d4047; /* small text: 9.4:1. The brief's #C9C8C2 is 1.5:1, so it only draws dividers */
+  --muted: #2f323a; /* secondary text: 11.6:1. The brief's #C9C8C2 is 1.5:1, so it only draws dividers */
   --divider: #c9c8c2;
   --control: #76777b; /* edges of fields: 4.0:1 */
   --blue: #1f45d6; /* actions and Confirmed, white text 7.3:1 */
@@ -18,7 +18,7 @@
   --link: #1f45d6;
   --yellow: #ffd43b; /* Unclear only, always a filled block with ink text: 13:1 */
   --on-yellow: #111318;
-  --clash: #c2380a; /* frame around two answers that disagree: 4.9:1 */
+  --clash: #a32f06; /* frame around two answers that disagree: 6.6:1 */
   --selected: #e4e9fb;
   --hover: rgb(17 19 24 / 0.06);
   --active: rgb(17 19 24 / 0.12);
@@ -26,7 +26,6 @@
 
   --display: "Inter Tight", "Inter Rupee", system-ui, sans-serif;
   --body: "Inter", "Inter Rupee", system-ui, sans-serif;
-  --t-15: 15px/22px var(--body);
   --t-16: 16px/24px var(--body);
   --t-20: 20px/28px var(--display);
   --t-28: 28px/32px var(--display);
@@ -46,7 +45,7 @@
   --paper: #111318;
   --raised: #1b1e25;
   --ink: #f4f3ef;
-  --muted: #cdcfd6;
+  --muted: #dfe1e7; /* 14:1 */
   --divider: #3a3d46;
   --control: #7c7f89;
   --blue: #3d61f0; /* #1F45D6 is 2.5:1 on black. This keeps white text at 5.0:1 */

@@ -126,7 +126,7 @@ export function Workspace({ request, review, view, edits, before, tab, setTab, s
       </p>
 
       <div className="phone-only">
-        <Counts items={view.items} onJump={onJump} />
+        <Counts items={view.items} before={before} onJump={onJump} />
       </div>
 
       <div className="split" ref={split}>

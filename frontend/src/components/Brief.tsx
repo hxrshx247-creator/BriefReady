@@ -3,7 +3,7 @@ import type { ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
 import { briefText, OPEN_VALUE, questionsText, speakerName, type Language } from "../lib/briefText";
-import { bothAnswers, editMark, groupReason, groupStatus, list, longDate, sectionName, sourceTag, tally, unreadText, updatedByReply, type Status as Label, type View, type ViewItem } from "../lib/view";
+import { bothAnswers, changedLabels, editMark, groupReason, groupStatus, list, longDate, sectionName, sourceTag, tally, unreadText, updatedByReply, type Status as Label, type View, type ViewItem } from "../lib/view";
 import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
 import { Pencil } from "./icons";
@@ -37,8 +37,9 @@ export function Brief({ heading, client, review, view, edits, setEdits, before, 
   const others = view.items.filter((i) => i.decision === null);
   const chatDate = view.messages.find((m) => m.date)?.date;
   const unread = review.unread ?? [];
-  const was = new Map(before?.items.map((i) => [i.id, i.status]));
-  const changed = before ? view.items.filter((i) => was.has(i.id) && was.get(i.id) !== i.status).map((i) => i.id) : [];
+  const turns = before ? changedLabels(before.items, view.items) : [];
+  const was = new Map(turns.map((t) => [t.id, t.was]));
+  const changed = turns.map((t) => t.id);
   const gained = before ? tally(view.items).confirmed - tally(before.items).confirmed : 0;
   const questions = review.questions.length;
   const clashes = view.items.flatMap((item) => (item.status === "unclear" ? [{ item, both: bothAnswers(item, view.messages) }] : []));
@@ -56,7 +57,7 @@ export function Brief({ heading, client, review, view, edits, setEdits, before, 
       view={view}
       explain={explain}
       updated={updatedByReply(item, replies)}
-      was={changed.includes(item.id) ? was.get(item.id) : undefined}
+      was={was.get(item.id)}
       turn={changed.indexOf(item.id)}
       editing={editing === item.id}
       active={active === item.id}

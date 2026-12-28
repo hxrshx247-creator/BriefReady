@@ -135,7 +135,7 @@ export function App() {
       <TopBar theme={theme} onTheme={toggle} onHome={() => go("landing")}>
         {shown === "review" && view && (
           <div className="wide-only">
-            <Counts items={view.items} onJump={toStatus} />
+            <Counts items={view.items} before={before} onJump={toStatus} />
           </div>
         )}
       </TopBar>
