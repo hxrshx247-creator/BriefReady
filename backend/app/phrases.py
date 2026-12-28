@@ -79,7 +79,7 @@ RISKY: list[tuple[re.Pattern, str]] = [
     (rx(r"shaya+d|maybe"), "Means “maybe”. It is not a yes."),
     (rx(r"simple(?: s[ai])?"), "Does not say what to leave out."),
     (
-        rx(r"modern|professional|premium|classy|stylish|elegant|attractive|unique|beautiful|sundar|mast|eye.?catching|user.?friendly|acch?[ai] s[ai]|nice looking|good looking"),
+        rx(r"modern|professional|premium|clean|minimal(?:ist(?:ic)?)?|sleek|trendy|fancy|classy|stylish|elegant|attractive|unique|beautiful|sundar|mast|eye.?catching|user.?friendly|acch?[ai] s[ai]|nice looking|good looking"),
         "Means something different to each person. Ask for an example.",
     ),
     (
@@ -97,7 +97,7 @@ FEATURES: list[tuple[str, str, re.Pattern]] = [
     ("online_payment", "Online payment", rx(r"online (?:fees? )?payments?|payment gateway|payment option|razorpay|payments? online|accept payments?")),
     ("online_store", "Online store", rx(r"e-?commerce|shopping cart|add to cart|online (?:store|shop)|cart")),
     ("booking", "Online booking", rx(r"(?:online |table |appointment )?booking(?: system| form)?|appointments?|book online|reservations?")),
-    ("whatsapp_button", "WhatsApp button", rx(r"whats ?app (?:button|chat|link|icon|integration)")),
+    ("whatsapp_button", "WhatsApp button", rx(r"whats ?app (?:button|chat|link|icon)")),
     ("contact_form", "Contact form", rx(r"(?:contact|enquiry|inquiry|lead) form")),
     ("admission_form", "Admission form", rx(r"admission form|online admissions?")),
     ("event_calendar", "Event calendar", rx(r"(?:event )?calendar")),
