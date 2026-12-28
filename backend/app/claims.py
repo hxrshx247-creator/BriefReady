@@ -722,6 +722,38 @@ def find_style(cs: list[Clause], client: bool, _: set[str]) -> list[Claim]:
     return out
 
 
+_LIST_CUT = re.compile(r"\s+(?:and|aur|with|plus)\s+|\s*[,;:&+]\s*", re.I)
+_SMALL_WORDS = rx(
+    DEMAND.pattern[len(r"(?<!\w)(?:") : -len(r")(?!\w)")]
+    + r"|a|an|the|my|our|your|for|to|of|in|on|it|is|are|be|this|that|some|all|also|just|only|very|new|good|morning|afternoon|evening|thanks|thank|haa+n?|yes|ji|ok|can|you|i|we|hey|hi|hello|sir|bhai|have|get|like"
+    r"|main|mein|me|hai|hain|h|ek|ke|ki|ka|ko|liye|mujhe|hume|humko|mera|meri|mere|website|site|app|web|page|pages|business|shop"
+)
+
+
+def _left_over(whole: Clause, found: list[Claim]) -> list[Claim]:
+    """"A logo and social media posts": one half is a known feature, the other half must not vanish."""
+    if not found or not all(f.item.startswith(("feature.", "project.type", "style.")) for f in found):
+        return []
+    project = [(a, b) for f in found if f.item in ("project.type", "style.look") for _, a, b in f.evidence]
+    taken = [(a, b) for f in found if f.item.startswith("other.") for _, a, b in f.evidence]
+    marks = list(_LIST_CUT.finditer(whole.text))
+    if not marks:
+        return []
+    starts, ends = [0] + [m.end() for m in marks], [m.start() for m in marks] + [len(whole.text)]
+    out = []
+    for a, b in zip(starts, ends):
+        a, b = _tidy(whole.msg.text, whole.start + a, whole.start + b)
+        part = Clause(whole.msg, a, b, whole.sentence)
+        words = re.findall(r"[a-z0-9]+", _SMALL_WORDS.sub(" ", part.text).lower())
+        if len(words) < 2 or mentions_topic(part.text) or any(p.search(part.text) for p, _ in RISKY) or _COLOURS.search(part.text):
+            continue
+        if any(x < b and a < y for x, y in project + taken):
+            continue
+        why = "This was asked for, but it does not fit the usual website topics. Check what it means."
+        out.append(claim(part, True, f"other.{'_'.join(words[:5])}", None, problem="details_missing", why=why))
+    return out
+
+
 def find(msg: ParsedMessage, client: bool, asked: set[str]) -> list[Claim]:
     out: list[Claim] = []
     groups: dict[tuple[int, int], list[Clause]] = {}
@@ -750,6 +782,8 @@ def find(msg: ParsedMessage, client: bool, asked: set[str]) -> list[Claim]:
                 if len(words) >= 2 and not any(a < c.end and c.start < b for a, b in used):
                     why = "This was listed, but it does not fit the usual website topics. Check what it means."
                     found.append(claim(c, client, f"other.{'_'.join(words[:5])}", None, problem="details_missing", why=why))
+        if client and DEMAND.search(whole.text) and not is_question(whole):
+            found += _left_over(whole, found)
         out += found
     if client and not out and other_script(msg.text):
         start, end = _tidy(msg.text, 0, len(msg.text))
