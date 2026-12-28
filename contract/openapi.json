@@ -1,0 +1,853 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BriefReady API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parse": {
+      "post": {
+        "summary": "Parse Route",
+        "operationId": "parse",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/review": {
+      "post": {
+        "summary": "Review Route",
+        "operationId": "review",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Decision": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "pages_features",
+              "content",
+              "deadline",
+              "domain_hosting",
+              "budget",
+              "approval_revisions"
+            ],
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "settled": {
+            "type": "boolean",
+            "title": "Settled",
+            "description": "True when every item of this decision is confirmed"
+          },
+          "itemIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Itemids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "settled",
+          "itemIds"
+        ],
+        "title": "Decision"
+      },
+      "Deliverable": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^d\\.[a-z]+\\.[a-z0-9_]+(\\.[a-z0-9_]+)?$",
+            "title": "Id"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "Itemid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "itemId",
+          "text"
+        ],
+        "title": "Deliverable"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "empty_text",
+              "text_too_long",
+              "client_required",
+              "unknown_client",
+              "invalid_request",
+              "not_found",
+              "internal_error"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Message",
+            "description": "Safe to show to the user"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "contractVersion": {
+            "type": "string",
+            "title": "Contractversion"
+          },
+          "aiAvailable": {
+            "type": "boolean",
+            "title": "Aiavailable",
+            "description": "False hides the AI switch"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "contractVersion",
+          "aiAvailable"
+        ],
+        "title": "HealthResponse"
+      },
+      "Item": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z0-9_]+$",
+            "title": "Id"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pages_features",
+                  "content",
+                  "deadline",
+                  "domain_hosting",
+                  "budget",
+                  "approval_revisions"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision",
+            "description": "null: useful, but does not affect the price"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "unclear",
+              "missing"
+            ],
+            "title": "Status"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Set only when confirmed. null shows 'To be confirmed'"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "The client clearly said they do NOT want this"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Span"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "decision",
+          "label",
+          "status",
+          "value",
+          "excluded",
+          "evidence",
+          "reason"
+        ],
+        "title": "Item"
+      },
+      "Message": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "m1, m2… for the chat; r1.1, r1.2, r2.1… for replies"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker",
+            "description": "Name as written in the chat, or null if none"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Message body word for word, without the date and name header"
+          },
+          "system": {
+            "type": "boolean",
+            "title": "System",
+            "description": "A WhatsApp notice such as '<Media omitted>', not speech"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "client",
+              "other",
+              "system"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "speaker",
+          "date",
+          "text",
+          "system",
+          "role"
+        ],
+        "title": "Message"
+      },
+      "ParseRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Text"
+          },
+          "replies": {
+            "items": {
+              "type": "string",
+              "maxLength": 5000
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Replies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ParseRequest"
+      },
+      "ParseResponse": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "labelled",
+              "plain"
+            ],
+            "title": "Format"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedMessage"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Messages"
+          },
+          "speakers": {
+            "items": {
+              "$ref": "#/components/schemas/Speaker"
+            },
+            "type": "array",
+            "title": "Speakers",
+            "description": "In order of first appearance; [] for plain text"
+          },
+          "needsClientChoice": {
+            "type": "boolean",
+            "title": "Needsclientchoice",
+            "description": "True exactly when there are 2+ speakers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "messages",
+          "speakers",
+          "needsClientChoice"
+        ],
+        "title": "ParseResponse"
+      },
+      "ParsedMessage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "m1, m2… for the chat; r1.1, r1.2, r2.1… for replies"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker",
+            "description": "Name as written in the chat, or null if none"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Message body word for word, without the date and name header"
+          },
+          "system": {
+            "type": "boolean",
+            "title": "System",
+            "description": "A WhatsApp notice such as '<Media omitted>', not speech"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "speaker",
+          "date",
+          "text",
+          "system"
+        ],
+        "title": "ParsedMessage"
+      },
+      "Question": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "'q.' + itemIds[0]"
+          },
+          "itemIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Itemids",
+            "description": "Open items this question would settle"
+          },
+          "text": {
+            "$ref": "#/components/schemas/QuestionText"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "itemIds",
+          "text"
+        ],
+        "title": "Question"
+      },
+      "QuestionText": {
+        "properties": {
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "En"
+          },
+          "hinglish": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Hinglish"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "en",
+          "hinglish"
+        ],
+        "title": "QuestionText"
+      },
+      "Readiness": {
+        "properties": {
+          "settled": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Settled"
+          },
+          "total": {
+            "type": "integer",
+            "const": 6,
+            "title": "Total"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ask_first",
+              "ready_to_quote"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settled",
+          "total",
+          "status"
+        ],
+        "title": "Readiness"
+      },
+      "Reason": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "client_said",
+              "client_agreed",
+              "not_client",
+              "soft_reply",
+              "vague_wording",
+              "ambiguous_date",
+              "range_given",
+              "only_asked",
+              "details_missing",
+              "contradiction",
+              "not_mentioned"
+            ],
+            "title": "Code"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text",
+            "description": "One plain-English sentence, ready to show"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "Reason"
+      },
+      "ReviewRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Text"
+          },
+          "replies": {
+            "items": {
+              "type": "string",
+              "maxLength": 5000
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Replies"
+          },
+          "clientSpeaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clientspeaker",
+            "description": "A name from speakers. Required when needsClientChoice is true"
+          },
+          "useAi": {
+            "type": "boolean",
+            "title": "Useai",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ReviewRequest"
+      },
+      "ReviewResponse": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Messages"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/Readiness"
+          },
+          "deliverables": {
+            "items": {
+              "$ref": "#/components/schemas/Deliverable"
+            },
+            "type": "array",
+            "title": "Deliverables"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Questions",
+            "description": "Most important first; show in this order"
+          },
+          "riskyPhrases": {
+            "items": {
+              "$ref": "#/components/schemas/RiskyPhrase"
+            },
+            "type": "array",
+            "title": "Riskyphrases"
+          },
+          "ai": {
+            "type": "string",
+            "enum": [
+              "off",
+              "used",
+              "failed"
+            ],
+            "title": "Ai",
+            "description": "failed: AI was asked for but the result is from rules only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "messages",
+          "items",
+          "decisions",
+          "readiness",
+          "deliverables",
+          "questions",
+          "riskyPhrases",
+          "ai"
+        ],
+        "title": "ReviewResponse"
+      },
+      "RiskyPhrase": {
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "title": "Messageid"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Quote"
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Meaning",
+            "description": "Why the phrase is risky, in one sentence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "messageId",
+          "start",
+          "end",
+          "quote",
+          "meaning"
+        ],
+        "title": "RiskyPhrase"
+      },
+      "Span": {
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "title": "Messageid"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "messageId",
+          "start",
+          "end",
+          "quote"
+        ],
+        "title": "Span",
+        "description": "An exact piece of one message. Offsets are UTF-16 code units."
+      },
+      "Speaker": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "messageCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Messagecount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "messageCount"
+        ],
+        "title": "Speaker"
+      }
+    }
+  }
+}

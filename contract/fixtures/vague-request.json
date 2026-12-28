@@ -1,0 +1,380 @@
+{
+  "description": "A one-line request with no speaker names. All of it is the client's words. Expected: 0 of 6 settled.",
+  "request": {
+    "text": "Build a modern website for my bakery quickly. Something simple, like Zomato.",
+    "replies": [],
+    "clientSpeaker": null,
+    "useAi": false
+  },
+  "parse": {
+    "format": "plain",
+    "messages": [
+      {
+        "id": "m1",
+        "speaker": null,
+        "date": null,
+        "text": "Build a modern website for my bakery quickly. Something simple, like Zomato.",
+        "system": false
+      }
+    ],
+    "speakers": [],
+    "needsClientChoice": false
+  },
+  "review": {
+    "messages": [
+      {
+        "id": "m1",
+        "speaker": null,
+        "date": null,
+        "text": "Build a modern website for my bakery quickly. Something simple, like Zomato.",
+        "system": false,
+        "role": "client"
+      }
+    ],
+    "items": [
+      {
+        "id": "project.type",
+        "decision": null,
+        "label": "Project",
+        "status": "confirmed",
+        "value": "Website for a bakery",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m1",
+            "start": 15,
+            "end": 36,
+            "quote": "website for my bakery"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "style.look",
+        "decision": null,
+        "label": "Look and feel",
+        "status": "unclear",
+        "value": null,
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m1",
+            "start": 8,
+            "end": 14,
+            "quote": "modern"
+          },
+          {
+            "messageId": "m1",
+            "start": 56,
+            "end": 62,
+            "quote": "simple"
+          },
+          {
+            "messageId": "m1",
+            "start": 64,
+            "end": 75,
+            "quote": "like Zomato"
+          }
+        ],
+        "reason": {
+          "code": "vague_wording",
+          "text": "“like Zomato” means different things to different people."
+        }
+      },
+      {
+        "id": "pages.list",
+        "decision": "pages_features",
+        "label": "Pages",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "content.text",
+        "decision": "content",
+        "label": "Text, menu items and prices",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "content.images",
+        "decision": "content",
+        "label": "Photos",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "deadline.date",
+        "decision": "deadline",
+        "label": "Deadline",
+        "status": "unclear",
+        "value": null,
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m1",
+            "start": 37,
+            "end": 44,
+            "quote": "quickly"
+          }
+        ],
+        "reason": {
+          "code": "vague_wording",
+          "text": "“quickly” is not a date."
+        }
+      },
+      {
+        "id": "domain.name",
+        "decision": "domain_hosting",
+        "label": "Domain name",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "hosting.provider",
+        "decision": "domain_hosting",
+        "label": "Hosting",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "budget.amount",
+        "decision": "budget",
+        "label": "Budget",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "budget.includes",
+        "decision": "budget",
+        "label": "What the budget covers",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "approval.person",
+        "decision": "approval_revisions",
+        "label": "Final approval",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "revisions.count",
+        "decision": "approval_revisions",
+        "label": "Rounds of changes",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "key": "pages_features",
+        "label": "Pages and features",
+        "settled": false,
+        "itemIds": [
+          "pages.list"
+        ]
+      },
+      {
+        "key": "content",
+        "label": "Who supplies the content",
+        "settled": false,
+        "itemIds": [
+          "content.text",
+          "content.images"
+        ]
+      },
+      {
+        "key": "deadline",
+        "label": "Deadline",
+        "settled": false,
+        "itemIds": [
+          "deadline.date"
+        ]
+      },
+      {
+        "key": "domain_hosting",
+        "label": "Domain and hosting",
+        "settled": false,
+        "itemIds": [
+          "domain.name",
+          "hosting.provider"
+        ]
+      },
+      {
+        "key": "budget",
+        "label": "Budget and what it covers",
+        "settled": false,
+        "itemIds": [
+          "budget.amount",
+          "budget.includes"
+        ]
+      },
+      {
+        "key": "approval_revisions",
+        "label": "Approval and revisions",
+        "settled": false,
+        "itemIds": [
+          "approval.person",
+          "revisions.count"
+        ]
+      }
+    ],
+    "readiness": {
+      "settled": 0,
+      "total": 6,
+      "status": "ask_first"
+    },
+    "deliverables": [
+      {
+        "id": "d.project.type",
+        "itemId": "project.type",
+        "text": "Website for a bakery"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q.pages.list",
+        "itemIds": [
+          "pages.list"
+        ],
+        "text": {
+          "en": "Which pages do you need, for example Home, Menu and Contact?",
+          "hinglish": "Kaun kaun se pages chahiye, jaise Home, Menu aur Contact?"
+        }
+      },
+      {
+        "id": "q.deadline.date",
+        "itemIds": [
+          "deadline.date"
+        ],
+        "text": {
+          "en": "By which date must the website be live?",
+          "hinglish": "Website kis date tak live chahiye?"
+        }
+      },
+      {
+        "id": "q.budget.amount",
+        "itemIds": [
+          "budget.amount",
+          "budget.includes",
+          "domain.name",
+          "hosting.provider"
+        ],
+        "text": {
+          "en": "What is your maximum budget? Does it include the domain and hosting?",
+          "hinglish": "Maximum budget kitna hai? Kya isme domain aur hosting included hai?"
+        }
+      },
+      {
+        "id": "q.content.text",
+        "itemIds": [
+          "content.text",
+          "content.images"
+        ],
+        "text": {
+          "en": "Who will give the text, and the photos?",
+          "hinglish": "Text aur photos kaun dega?"
+        }
+      },
+      {
+        "id": "q.approval.person",
+        "itemIds": [
+          "approval.person",
+          "revisions.count"
+        ],
+        "text": {
+          "en": "Who gives the final approval, and how many rounds of changes do you expect?",
+          "hinglish": "Final approval kaun dega, aur kitni baar changes chahiye honge?"
+        }
+      }
+    ],
+    "riskyPhrases": [
+      {
+        "messageId": "m1",
+        "start": 8,
+        "end": 14,
+        "quote": "modern",
+        "meaning": "Means something different to each person. Ask for an example."
+      },
+      {
+        "messageId": "m1",
+        "start": 37,
+        "end": 44,
+        "quote": "quickly",
+        "meaning": "Not a date. Ask for one."
+      },
+      {
+        "messageId": "m1",
+        "start": 56,
+        "end": 62,
+        "quote": "simple",
+        "meaning": "Does not say what to leave out."
+      },
+      {
+        "messageId": "m1",
+        "start": 64,
+        "end": 75,
+        "quote": "like Zomato",
+        "meaning": "Could mean the look, or everything that site can do. Ask which part."
+      }
+    ],
+    "ai": "off"
+  }
+}

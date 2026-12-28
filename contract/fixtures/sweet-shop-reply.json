@@ -1,0 +1,451 @@
+{
+  "description": "The same chat after the client answers the first four questions. Expected: 5 of 6 settled, and a refused feature stays off the checklist.",
+  "request": {
+    "text": "12/01/26, 10:00 am - Ravi Sweets: Home, menu aur contact page chahiye\n12/01/26, 10:01 am - Harsha: Online ordering bhi chahiye?\n12/01/26, 10:02 am - Ravi Sweets: Dekhte hain\n12/01/26, 10:03 am - Ravi Sweets: Photos main bhej dunga. Kal tak ho jayega?\n12/01/26, 10:04 am - Harsha: Hosting main arrange kar dunga\n12/01/26, 10:05 am - Ravi Sweets: Budget 8-10k",
+    "replies": [
+      "Website 25 January tak live chahiye. Online ordering nahi chahiye. Budget maximum ₹10,000 hai, domain aur hosting included, dono aap arrange karna. Menu items aur prices main dunga"
+    ],
+    "clientSpeaker": "Ravi Sweets",
+    "useAi": false
+  },
+  "parse": {
+    "format": "whatsapp",
+    "messages": [
+      {
+        "id": "m1",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Home, menu aur contact page chahiye",
+        "system": false
+      },
+      {
+        "id": "m2",
+        "speaker": "Harsha",
+        "date": "2026-01-12",
+        "text": "Online ordering bhi chahiye?",
+        "system": false
+      },
+      {
+        "id": "m3",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Dekhte hain",
+        "system": false
+      },
+      {
+        "id": "m4",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Photos main bhej dunga. Kal tak ho jayega?",
+        "system": false
+      },
+      {
+        "id": "m5",
+        "speaker": "Harsha",
+        "date": "2026-01-12",
+        "text": "Hosting main arrange kar dunga",
+        "system": false
+      },
+      {
+        "id": "m6",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Budget 8-10k",
+        "system": false
+      },
+      {
+        "id": "r1.1",
+        "speaker": null,
+        "date": null,
+        "text": "Website 25 January tak live chahiye. Online ordering nahi chahiye. Budget maximum ₹10,000 hai, domain aur hosting included, dono aap arrange karna. Menu items aur prices main dunga",
+        "system": false
+      }
+    ],
+    "speakers": [
+      {
+        "name": "Ravi Sweets",
+        "messageCount": 4
+      },
+      {
+        "name": "Harsha",
+        "messageCount": 2
+      }
+    ],
+    "needsClientChoice": true
+  },
+  "review": {
+    "messages": [
+      {
+        "id": "m1",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Home, menu aur contact page chahiye",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "m2",
+        "speaker": "Harsha",
+        "date": "2026-01-12",
+        "text": "Online ordering bhi chahiye?",
+        "system": false,
+        "role": "other"
+      },
+      {
+        "id": "m3",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Dekhte hain",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "m4",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Photos main bhej dunga. Kal tak ho jayega?",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "m5",
+        "speaker": "Harsha",
+        "date": "2026-01-12",
+        "text": "Hosting main arrange kar dunga",
+        "system": false,
+        "role": "other"
+      },
+      {
+        "id": "m6",
+        "speaker": "Ravi Sweets",
+        "date": "2026-01-12",
+        "text": "Budget 8-10k",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "r1.1",
+        "speaker": null,
+        "date": null,
+        "text": "Website 25 January tak live chahiye. Online ordering nahi chahiye. Budget maximum ₹10,000 hai, domain aur hosting included, dono aap arrange karna. Menu items aur prices main dunga",
+        "system": false,
+        "role": "client"
+      }
+    ],
+    "items": [
+      {
+        "id": "pages.list",
+        "decision": "pages_features",
+        "label": "Pages",
+        "status": "confirmed",
+        "value": "Home, Menu, Contact",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m1",
+            "start": 0,
+            "end": 35,
+            "quote": "Home, menu aur contact page chahiye"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "feature.online_ordering",
+        "decision": "pages_features",
+        "label": "Online ordering",
+        "status": "confirmed",
+        "value": "Not included",
+        "excluded": true,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 37,
+            "end": 65,
+            "quote": "Online ordering nahi chahiye"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client clearly said no to this."
+        }
+      },
+      {
+        "id": "content.text",
+        "decision": "content",
+        "label": "Text, menu items and prices",
+        "status": "confirmed",
+        "value": "Client supplies them",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 148,
+            "end": 180,
+            "quote": "Menu items aur prices main dunga"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "content.images",
+        "decision": "content",
+        "label": "Photos",
+        "status": "confirmed",
+        "value": "Client supplies them",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m4",
+            "start": 0,
+            "end": 22,
+            "quote": "Photos main bhej dunga"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "deadline.date",
+        "decision": "deadline",
+        "label": "Deadline",
+        "status": "confirmed",
+        "value": "25 January",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 0,
+            "end": 35,
+            "quote": "Website 25 January tak live chahiye"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "domain.name",
+        "decision": "domain_hosting",
+        "label": "Domain name",
+        "status": "confirmed",
+        "value": "Freelancer arranges it",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 95,
+            "end": 146,
+            "quote": "domain aur hosting included, dono aap arrange karna"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "hosting.provider",
+        "decision": "domain_hosting",
+        "label": "Hosting",
+        "status": "confirmed",
+        "value": "Freelancer arranges it",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 95,
+            "end": 146,
+            "quote": "domain aur hosting included, dono aap arrange karna"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "budget.amount",
+        "decision": "budget",
+        "label": "Budget",
+        "status": "confirmed",
+        "value": "₹10,000 maximum",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 67,
+            "end": 93,
+            "quote": "Budget maximum ₹10,000 hai"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "budget.includes",
+        "decision": "budget",
+        "label": "What the budget covers",
+        "status": "confirmed",
+        "value": "Domain and hosting",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "r1.1",
+            "start": 95,
+            "end": 122,
+            "quote": "domain aur hosting included"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "approval.person",
+        "decision": "approval_revisions",
+        "label": "Final approval",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      },
+      {
+        "id": "revisions.count",
+        "decision": "approval_revisions",
+        "label": "Rounds of changes",
+        "status": "missing",
+        "value": null,
+        "excluded": false,
+        "evidence": [],
+        "reason": {
+          "code": "not_mentioned",
+          "text": "Not found in the chat."
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "key": "pages_features",
+        "label": "Pages and features",
+        "settled": true,
+        "itemIds": [
+          "pages.list",
+          "feature.online_ordering"
+        ]
+      },
+      {
+        "key": "content",
+        "label": "Who supplies the content",
+        "settled": true,
+        "itemIds": [
+          "content.text",
+          "content.images"
+        ]
+      },
+      {
+        "key": "deadline",
+        "label": "Deadline",
+        "settled": true,
+        "itemIds": [
+          "deadline.date"
+        ]
+      },
+      {
+        "key": "domain_hosting",
+        "label": "Domain and hosting",
+        "settled": true,
+        "itemIds": [
+          "domain.name",
+          "hosting.provider"
+        ]
+      },
+      {
+        "key": "budget",
+        "label": "Budget and what it covers",
+        "settled": true,
+        "itemIds": [
+          "budget.amount",
+          "budget.includes"
+        ]
+      },
+      {
+        "key": "approval_revisions",
+        "label": "Approval and revisions",
+        "settled": false,
+        "itemIds": [
+          "approval.person",
+          "revisions.count"
+        ]
+      }
+    ],
+    "readiness": {
+      "settled": 5,
+      "total": 6,
+      "status": "ask_first"
+    },
+    "deliverables": [
+      {
+        "id": "d.pages.list.home",
+        "itemId": "pages.list",
+        "text": "Home page"
+      },
+      {
+        "id": "d.pages.list.menu",
+        "itemId": "pages.list",
+        "text": "Menu page"
+      },
+      {
+        "id": "d.pages.list.contact",
+        "itemId": "pages.list",
+        "text": "Contact page"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q.approval.person",
+        "itemIds": [
+          "approval.person",
+          "revisions.count"
+        ],
+        "text": {
+          "en": "Who gives the final approval, and how many rounds of changes do you expect?",
+          "hinglish": "Final approval kaun dega, aur kitni baar changes chahiye honge?"
+        }
+      }
+    ],
+    "riskyPhrases": [
+      {
+        "messageId": "m3",
+        "start": 0,
+        "end": 11,
+        "quote": "Dekhte hain",
+        "meaning": "Means “we’ll see”. It does not settle anything."
+      },
+      {
+        "messageId": "m4",
+        "start": 24,
+        "end": 27,
+        "quote": "Kal",
+        "meaning": "Can mean yesterday or tomorrow. Ask for a date."
+      }
+    ],
+    "ai": "off"
+  }
+}

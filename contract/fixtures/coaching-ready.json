@@ -1,0 +1,397 @@
+{
+  "description": "A labelled chat with emoji before the quotes, and a clear yes to the freelancer's offer. Expected: 6 of 6 settled.",
+  "request": {
+    "text": "Client: Hi 👋🏽 3 pages chahiye: Home, Classes, Contact\nClient: Text aur photos main dungi 📸 20 February 2027 tak live chahiye\nClient: Budget ₹15,000 fixed, domain aur hosting included, dono aap lena\nMe: 2 rounds of changes, aur final approval aapka?\nClient: Haan 👍 done",
+    "replies": [],
+    "clientSpeaker": "Client",
+    "useAi": false
+  },
+  "parse": {
+    "format": "labelled",
+    "messages": [
+      {
+        "id": "m1",
+        "speaker": "Client",
+        "date": null,
+        "text": "Hi 👋🏽 3 pages chahiye: Home, Classes, Contact",
+        "system": false
+      },
+      {
+        "id": "m2",
+        "speaker": "Client",
+        "date": null,
+        "text": "Text aur photos main dungi 📸 20 February 2027 tak live chahiye",
+        "system": false
+      },
+      {
+        "id": "m3",
+        "speaker": "Client",
+        "date": null,
+        "text": "Budget ₹15,000 fixed, domain aur hosting included, dono aap lena",
+        "system": false
+      },
+      {
+        "id": "m4",
+        "speaker": "Me",
+        "date": null,
+        "text": "2 rounds of changes, aur final approval aapka?",
+        "system": false
+      },
+      {
+        "id": "m5",
+        "speaker": "Client",
+        "date": null,
+        "text": "Haan 👍 done",
+        "system": false
+      }
+    ],
+    "speakers": [
+      {
+        "name": "Client",
+        "messageCount": 4
+      },
+      {
+        "name": "Me",
+        "messageCount": 1
+      }
+    ],
+    "needsClientChoice": true
+  },
+  "review": {
+    "messages": [
+      {
+        "id": "m1",
+        "speaker": "Client",
+        "date": null,
+        "text": "Hi 👋🏽 3 pages chahiye: Home, Classes, Contact",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "m2",
+        "speaker": "Client",
+        "date": null,
+        "text": "Text aur photos main dungi 📸 20 February 2027 tak live chahiye",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "m3",
+        "speaker": "Client",
+        "date": null,
+        "text": "Budget ₹15,000 fixed, domain aur hosting included, dono aap lena",
+        "system": false,
+        "role": "client"
+      },
+      {
+        "id": "m4",
+        "speaker": "Me",
+        "date": null,
+        "text": "2 rounds of changes, aur final approval aapka?",
+        "system": false,
+        "role": "other"
+      },
+      {
+        "id": "m5",
+        "speaker": "Client",
+        "date": null,
+        "text": "Haan 👍 done",
+        "system": false,
+        "role": "client"
+      }
+    ],
+    "items": [
+      {
+        "id": "pages.list",
+        "decision": "pages_features",
+        "label": "Pages",
+        "status": "confirmed",
+        "value": "Home, Classes, Contact",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m1",
+            "start": 8,
+            "end": 47,
+            "quote": "3 pages chahiye: Home, Classes, Contact"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "content.text",
+        "decision": "content",
+        "label": "Text, menu items and prices",
+        "status": "confirmed",
+        "value": "Client supplies them",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m2",
+            "start": 0,
+            "end": 26,
+            "quote": "Text aur photos main dungi"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "content.images",
+        "decision": "content",
+        "label": "Photos",
+        "status": "confirmed",
+        "value": "Client supplies them",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m2",
+            "start": 0,
+            "end": 26,
+            "quote": "Text aur photos main dungi"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "deadline.date",
+        "decision": "deadline",
+        "label": "Deadline",
+        "status": "confirmed",
+        "value": "20 February 2027",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m2",
+            "start": 30,
+            "end": 63,
+            "quote": "20 February 2027 tak live chahiye"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "domain.name",
+        "decision": "domain_hosting",
+        "label": "Domain name",
+        "status": "confirmed",
+        "value": "Freelancer arranges it",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m3",
+            "start": 22,
+            "end": 64,
+            "quote": "domain aur hosting included, dono aap lena"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "hosting.provider",
+        "decision": "domain_hosting",
+        "label": "Hosting",
+        "status": "confirmed",
+        "value": "Freelancer arranges it",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m3",
+            "start": 22,
+            "end": 64,
+            "quote": "domain aur hosting included, dono aap lena"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "budget.amount",
+        "decision": "budget",
+        "label": "Budget",
+        "status": "confirmed",
+        "value": "₹15,000 fixed",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m3",
+            "start": 0,
+            "end": 20,
+            "quote": "Budget ₹15,000 fixed"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "budget.includes",
+        "decision": "budget",
+        "label": "What the budget covers",
+        "status": "confirmed",
+        "value": "Domain and hosting",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m3",
+            "start": 22,
+            "end": 49,
+            "quote": "domain aur hosting included"
+          }
+        ],
+        "reason": {
+          "code": "client_said",
+          "text": "The client said this clearly."
+        }
+      },
+      {
+        "id": "approval.person",
+        "decision": "approval_revisions",
+        "label": "Final approval",
+        "status": "confirmed",
+        "value": "The client",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m4",
+            "start": 25,
+            "end": 46,
+            "quote": "final approval aapka?"
+          },
+          {
+            "messageId": "m5",
+            "start": 0,
+            "end": 12,
+            "quote": "Haan 👍 done"
+          }
+        ],
+        "reason": {
+          "code": "client_agreed",
+          "text": "The freelancer raised this and the client gave a clear answer."
+        }
+      },
+      {
+        "id": "revisions.count",
+        "decision": "approval_revisions",
+        "label": "Rounds of changes",
+        "status": "confirmed",
+        "value": "2 rounds",
+        "excluded": false,
+        "evidence": [
+          {
+            "messageId": "m4",
+            "start": 0,
+            "end": 19,
+            "quote": "2 rounds of changes"
+          },
+          {
+            "messageId": "m5",
+            "start": 0,
+            "end": 12,
+            "quote": "Haan 👍 done"
+          }
+        ],
+        "reason": {
+          "code": "client_agreed",
+          "text": "The freelancer raised this and the client gave a clear answer."
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "key": "pages_features",
+        "label": "Pages and features",
+        "settled": true,
+        "itemIds": [
+          "pages.list"
+        ]
+      },
+      {
+        "key": "content",
+        "label": "Who supplies the content",
+        "settled": true,
+        "itemIds": [
+          "content.text",
+          "content.images"
+        ]
+      },
+      {
+        "key": "deadline",
+        "label": "Deadline",
+        "settled": true,
+        "itemIds": [
+          "deadline.date"
+        ]
+      },
+      {
+        "key": "domain_hosting",
+        "label": "Domain and hosting",
+        "settled": true,
+        "itemIds": [
+          "domain.name",
+          "hosting.provider"
+        ]
+      },
+      {
+        "key": "budget",
+        "label": "Budget and what it covers",
+        "settled": true,
+        "itemIds": [
+          "budget.amount",
+          "budget.includes"
+        ]
+      },
+      {
+        "key": "approval_revisions",
+        "label": "Approval and revisions",
+        "settled": true,
+        "itemIds": [
+          "approval.person",
+          "revisions.count"
+        ]
+      }
+    ],
+    "readiness": {
+      "settled": 6,
+      "total": 6,
+      "status": "ready_to_quote"
+    },
+    "deliverables": [
+      {
+        "id": "d.pages.list.home",
+        "itemId": "pages.list",
+        "text": "Home page"
+      },
+      {
+        "id": "d.pages.list.classes",
+        "itemId": "pages.list",
+        "text": "Classes page"
+      },
+      {
+        "id": "d.pages.list.contact",
+        "itemId": "pages.list",
+        "text": "Contact page"
+      }
+    ],
+    "questions": [],
+    "riskyPhrases": [],
+    "ai": "off"
+  }
+}
