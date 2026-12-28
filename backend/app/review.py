@@ -4,14 +4,14 @@ import re
 
 from .api import ContractError
 from .checks import Verdict, decide, with_client_answers
-from .claims import EXCLUDED, Claim, clauses, find, is_question
+from .claims import EXCLUDED, Claim, clauses, find, is_question, mentions_topic, other_script
 from .contract import (
     OPTIONAL_ITEM_PREFIXES, REQUIRED_ITEMS, Deliverable, Item, Message, Reason, ReviewRequest, ReviewResponse,
-    RiskyPhrase, Span,
+    RiskyPhrase, Span, Unread,
 )  # fmt: skip
-from .parser import read
+from .parser import read, unread_kind
 from . import questions as ask
-from .phrases import FEATURES, NEGATIVE, REFUSAL, RISKY, SOFT, YES, rx
+from .phrases import FEATURES, NEGATIVE, REFUSAL, RISKY, SOFT, TAKE_BACK, YES, rx
 
 LABELS = {
     "project.type": "Project",
@@ -36,7 +36,7 @@ ASKED = {
     "pages.list": rx(r"pages?"),
     "content.text": rx(r"text|content|menu items|matter|details"),
     "content.images": rx(r"photos?|images?|pics?|pictures?|content"),
-    "deadline.date": rx(r"deadline|kab|when|date|by when|live|kitne din"),
+    "deadline.date": rx(r"deadline|kab|when|date|by when|live|kitne din|timeline|delivery"),
     "domain.name": rx(r"domain"),
     "hosting.provider": rx(r"hosting"),
     "budget.amount": rx(r"budget|kitna (?:kharch|paisa|spend)|price range"),
@@ -77,8 +77,14 @@ def _find_all(messages: list[Message], questions: list[list[str]]) -> list[Claim
     """questions: the item ids of each question a reply is answering; [] for the chat."""
     out: list[Claim] = []
     asked: set[str] = set()
+    before: Message | None = None  # the message right before this one
     for m in messages:
         if m.role == "system":
+            continue
+        previous, before = before, m
+        if m.role == "client" and (back := _take_back(m, previous, out)):
+            out += back
+            asked = set()
             continue
         if m.role == "other":
             asked = {
@@ -103,6 +109,39 @@ def _find_all(messages: list[Message], questions: list[list[str]]) -> list[Claim
             found = find(part, True, about)
             out += found or _short_answer(part, a, b, about)
         asked = set()
+    return out
+
+
+def _take_back(m: Message, previous: Message | None, claims: list[Claim]) -> list[Claim]:
+    """"Rehne do" on its own: find what it takes back, or say that it is not clear."""
+    if not TAKE_BACK.match(m.text) or mentions_topic(m.text) or len(m.text.split()) > 8 or not previous:
+        return []
+    just_said = list(dict.fromkeys(c.item for c in claims if previous.id in {e[0] for e in c.evidence}))
+    features = [i for i in just_said if i.startswith("feature.")]
+    wanted = list(dict.fromkeys(c.item for c in claims if c.item.startswith("feature.") and c.value != EXCLUDED))
+    if previous.role == "other" and just_said:
+        if features or not wanted or any(is_question(c) for c in clauses(previous)):
+            return []  # a plain answer to the freelancer, read in checks.py
+        features = wanted[-1:]  # "3k extra lagega": the client drops what it was the price of
+    elif not features and len(wanted) == 1:
+        features = wanted
+    said = m.text.strip()
+    start = m.text.index(said)
+    span = [(m.id, start, start + len(said))]
+    if len(features) == 1:
+        return [Claim(features[0], EXCLUDED, span)]
+    why = f"“{said}” takes something back, but it does not say what."
+    if features or just_said:
+        return [Claim(i, None, span, "details_missing", why) for i in features or just_said]
+    return [Claim(f"other.taken_back_{m.id.replace('.', '_')}", None, span, "details_missing", why)]
+
+
+def _unread(messages: list[Message]) -> list[Unread]:
+    out = []
+    for m in messages:
+        kind = unread_kind(m.text) if m.role == "system" else "script" if other_script(m.text) else None
+        if kind:
+            out.append(Unread(message_id=m.id, kind=kind))
     return out
 
 
@@ -220,5 +259,6 @@ def _build(messages, by_id, claims, ai="off") -> ReviewResponse:
         deliverables=_deliverables(items, verdicts),
         questions=ask.build(items, messages),
         risky_phrases=_risky(messages),
+        unread=_unread(messages),
         ai=ai,
     )

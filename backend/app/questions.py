@@ -30,6 +30,12 @@ def build(items: list[Item], messages: list[Message]) -> list[Question]:
     hi_list = " aur ".join(filter(None, [", ".join(names[:-1]), names[-1]])) if names else ""
     feature_en = f"Do you want {en_list} now, later or not at all?"
     feature_hi = f"{hi_list[:1].upper()}{hi_list[1:]} abhi chahiye, baad mein, ya nahi chahiye?"
+    # "Haan chahiye", then "rehne do": name both answers instead of asking from the start.
+    if len(features) == 1 and features[0].reason.code == "contradiction":
+        own = [e.quote for e in features[0].evidence if chat[e.message_id].role == "client"]
+        if len(own) > 1:
+            feature_en = f"About {en_list}: you first said “{own[0]}” and later “{own[-1]}”. Do you want it or not?"
+            feature_hi = f"{hi_list[:1].upper()}{hi_list[1:]}: pehle “{own[0]}” bola tha, baad mein “{own[-1]}”. Chahiye ya nahi?"
     feature_ids = [f.id for f in features]
 
     if "pages.list" in is_open:

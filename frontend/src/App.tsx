@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getHealth, reviewChat, type ReviewRequest, type ReviewResponse } from "./api/client";
 import { emptyEdits, type Draft, type Edits } from "./api/draft";
-import { DecisionMap } from "./components/DecisionMap";
+import { Counts } from "./components/Counts";
 import { Landing } from "./components/Landing";
 import { Setup } from "./components/Setup";
 import { TopBar } from "./components/TopBar";
 import { Workspace, type Tab } from "./components/Workspace";
-import { readinessText } from "./lib/briefText";
-import { SAMPLE } from "./lib/samples";
+import { SAMPLE, savedAnswer } from "./lib/samples";
 import { loadDraft, saveDraft } from "./lib/storage";
 import { useTheme } from "./lib/theme";
-import { applyEdits } from "./lib/view";
+import { applyEdits, isSameChat, type Status, type View } from "./lib/view";
 
 export interface Toast {
   text: string;
@@ -23,6 +22,11 @@ const urlOf = (screen: Screen) => (screen === "landing" ? location.pathname : `#
 
 /** How long the sample waits for the server before it opens the saved answer. */
 const SAMPLE_WAIT_MS = 2500;
+const SAVED_NOTE = "The server did not answer, so this is the saved result for the sample.";
+
+/** The server's answer, or null when it is slow or cannot be reached. */
+const quickly = (request: ReviewRequest) =>
+  Promise.race([reviewChat(request).catch(() => null), new Promise<null>((resolve) => window.setTimeout(resolve, SAMPLE_WAIT_MS, null))]);
 
 const blank = (): Draft => ({ version: 1, request: { text: "", useAi: false }, review: null, edits: emptyEdits() });
 
@@ -32,7 +36,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>("brief");
   const [aiAvailable, setAiAvailable] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
-  const [settledBefore, setSettledBefore] = useState<number | null>(null);
+  const [before, setBefore] = useState<View | null>(null); // the brief as it was before the newest reply
   const [opening, setOpening] = useState(false);
   const timer = useRef(0);
   const { theme, toggle } = useTheme();
@@ -69,12 +73,15 @@ export function App() {
 
   async function review(asked: ReviewRequest): Promise<ReviewResponse> {
     // Edits and replies belong to one chat. Another chat pasted over it starts clean.
-    const sameChat = !draft.review || draft.review.messages.some((m) => asked.text.includes(m.text));
+    const sameChat = !draft.review || isSameChat(draft.review.messages, asked.text);
     const request = sameChat ? asked : { ...asked, replies: undefined };
-    const result = await reviewChat(request);
-    setSettledBefore(request.replies?.length && view ? view.readiness.settled : null);
+    const saved = savedAnswer(request);
+    const fresh = await (saved ? quickly(request) : reviewChat(request));
+    const result = fresh ?? saved!;
+    setBefore((request.replies?.length ?? 0) > (draft.request.replies?.length ?? 0) ? view : null);
     setDraft((d) => ({ ...d, request, review: result, edits: sameChat ? d.edits : emptyEdits() }));
     setToast(null); // an old Undo must not replace this new brief
+    if (!fresh) notify({ text: SAVED_NOTE });
     go("review");
     return result;
   }
@@ -92,14 +99,13 @@ export function App() {
     const old = draft;
     const { request } = SAMPLE;
     setOpening(true);
-    const late = new Promise<null>((resolve) => window.setTimeout(resolve, SAMPLE_WAIT_MS, null));
-    const fresh = await Promise.race([reviewChat(request).catch(() => null), late]);
-    setSettledBefore(null);
+    const fresh = await quickly(request);
+    setBefore(null);
     setDraft({ version: 1, request, review: fresh ?? SAMPLE.review, edits: emptyEdits() });
     setTab("brief");
     go("review");
     const replaced = old.request.text && old.request.text !== request.text;
-    const text = [fresh ? "" : "The server did not answer, so this is the saved result for the sample.", replaced ? "The sample replaced your earlier chat." : ""].filter(Boolean).join(" ");
+    const text = [fresh ? "" : SAVED_NOTE, replaced ? "The sample replaced your earlier chat." : ""].filter(Boolean).join(" ");
     if (text) notify({ text, undo: replaced ? undoTo(old, old.review ? "review" : "setup") : undefined });
     setOpening(false);
   }
@@ -107,53 +113,30 @@ export function App() {
   function startOver(text: string) {
     const old = draft;
     setDraft(blank());
-    setSettledBefore(null);
+    setBefore(null);
     go("setup");
     notify({ text, undo: undoTo(old, shown) });
   }
 
-  function toDecision(key: string) {
+  /** From a count to the first point it counts. */
+  function toStatus(status: Status) {
+    const first = view?.decisions.flatMap((d) => view.items.filter((i) => i.decision === d.key)).concat(view.items.filter((i) => i.decision === null)).find((i) => i.status === status);
+    if (!first) return;
     setTab("brief");
     requestAnimationFrame(() => {
-      const heading = document.getElementById(`decision-${key}`);
-      heading?.closest("section")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      heading?.focus({ preventScroll: true });
+      const row = document.getElementById(`row-${first.id}`);
+      row?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      row?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
     });
   }
-
-  function toQuestions() {
-    setTab("questions");
-    requestAnimationFrame(() => {
-      const heading = document.getElementById("questions-title");
-      const phone = matchMedia("(max-width: 767px)").matches;
-      if (phone) window.scrollTo({ top: 0 });
-      else heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      heading?.focus({ preventScroll: true });
-    });
-  }
-
-  const questions = draft.review?.questions.length ?? 0;
 
   return (
     <>
       <TopBar theme={theme} onTheme={toggle} onHome={() => go("landing")}>
         {shown === "review" && view && (
-          <>
-            <p className="count" role="status">
-              <span className="fade" key={readinessText(view.readiness)}>
-                <span className="count-lead">{view.readiness.status === "ready_to_quote" ? "Ready to quote: " : "Ask first: "}</span>
-                {view.readiness.settled} of {view.readiness.total} settled
-              </span>
-            </p>
-            <div className="wide-only">
-              <DecisionMap view={view} onJump={toDecision} />
-            </div>
-            {questions > 0 && (
-              <button className="link to-questions" onClick={toQuestions}>
-                {questions} {questions === 1 ? "question" : "questions"}
-              </button>
-            )}
-          </>
+          <div className="wide-only">
+            <Counts items={view.items} onJump={toStatus} />
+          </div>
         )}
       </TopBar>
 
@@ -174,7 +157,7 @@ export function App() {
           review={draft.review}
           view={view}
           edits={draft.edits}
-          settledBefore={settledBefore}
+          before={before}
           tab={tab}
           setTab={setTab}
           setEdits={setEdits}
@@ -182,7 +165,7 @@ export function App() {
           onReview={review}
           onEditChat={() => go("setup")}
           onStartOver={() => startOver("Brief cleared.")}
-          onJump={toDecision}
+          onJump={toStatus}
         />
       )}
 

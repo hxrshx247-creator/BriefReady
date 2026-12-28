@@ -4,6 +4,7 @@ import { errorText } from "../App";
 import { SAMPLES } from "../lib/samples";
 import { longDate } from "../lib/view";
 import { Arrow, Tick } from "./icons";
+import { Limits } from "./Limits";
 
 interface Props {
   request: ReviewRequest;
@@ -217,7 +218,7 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
                 <p className="hint">Turning this on sends the chat to Google. Free-tier content is used to improve its products.</p>
               </>
             ) : (
-              <p className="hint">AI is off. Fixed rules read the chat, and nothing goes to an AI service.</p>
+              <p>Works with fixed rules, so every point traces to the client’s words. No AI service sees the chat.</p>
             )}
           </div>
 
@@ -235,6 +236,8 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
               </p>
             )}
           </div>
+
+          <Limits />
         </div>
       </form>
     </main>

@@ -11,7 +11,7 @@ const load = (f: { review: unknown }) => f.review as ReviewResponse;
 describe("copied text", () => {
   it("keeps confirmed, unclear and missing apart, with quotes and the original", () => {
     const text = briefText(load(shop), emptyEdits(), "hinglish");
-    const order = ["Ask first: 0 of 6 settled", "CONFIRMED", "UNCLEAR", "STILL MISSING", "DELIVERABLES", "QUESTIONS FOR THE CLIENT", "ORIGINAL REQUEST"];
+    const order = ["Ask first: 2 confirmed, 4 unclear, 5 missing", "CONFIRMED", "UNCLEAR", "STILL MISSING", "DELIVERABLES", "QUESTIONS FOR THE CLIENT", "ORIGINAL REQUEST"];
     const at = order.map((o) => text.indexOf(o));
     expect(at.every((p) => p >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
@@ -24,7 +24,7 @@ describe("copied text", () => {
     const edits = { ...emptyEdits(), items: { "deadline.date": "25 January" }, deliverables: { "d.pages.list.menu": { removed: true }, "d.pages.list.home": { done: true } } };
     const text = briefText(load(shop), edits, "en");
     expect(text).toContain("- Deadline: 25 January (added by you)");
-    expect(text).toContain("0 of 6 settled");
+    expect(text).toContain("2 confirmed, 4 unclear, 5 missing");
     expect(checklistText(load(shop), edits)).toBe("[x] Home page\n[ ] Contact page");
   });
 

@@ -5,7 +5,7 @@ import ready from "../../../contract/fixtures/coaching-ready.json";
 import replied from "../../../contract/fixtures/sweet-shop-reply.json";
 import shop from "../../../contract/fixtures/sweet-shop.json";
 import { briefText, checklistText } from "./briefText";
-import { applyEdits, clock, groupReason, groupStatus, sourceTag, updatedByReply } from "./view";
+import { applyEdits, clock, groupReason, groupStatus, isSameChat, sourceTag, tallyText, unreadText, updatedByReply } from "./view";
 
 const load = (f: { review: unknown }) => f.review as ReviewResponse;
 const groups = (review: ReviewResponse, edits = emptyEdits()) => {
@@ -75,4 +75,22 @@ it("names sources the way the chat shows them", () => {
 
 it("reads times", () => {
   expect(["00:05", "12:00", "15:30"].map(clock)).toEqual(["12:05 am", "12:00 pm", "3:30 pm"]);
+});
+
+describe("counts and notes", () => {
+  it("counts every point by its label", () => {
+    expect(tallyText(load(shop).items)).toBe("2 confirmed, 4 unclear, 5 missing");
+    expect(tallyText(load(replied).items)).toBe("9 confirmed, 0 unclear, 2 missing");
+  });
+
+  it("names what could not be read", () => {
+    expect(unreadText([{ messageId: "m1", kind: "voice" }, { messageId: "m2", kind: "photo" }, { messageId: "m3", kind: "voice" }])).toBe("2 voice notes and 1 photo");
+  });
+
+  it("knows an edited chat from a new one that shares a line", () => {
+    const { messages } = load(shop);
+    const text = messages.map((m) => m.text).join("\n");
+    expect(isSameChat(messages, `${text}\nok`)).toBe(true);
+    expect(isSameChat(messages, "Website chahiye\nDekhte hain")).toBe(false);
+  });
 });

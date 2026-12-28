@@ -329,6 +329,11 @@ export interface components {
             /** Riskyphrases */
             riskyPhrases: components["schemas"]["RiskyPhrase"][];
             /**
+             * Unread
+             * @description In chat order. Never evidence, and never guessed at
+             */
+            unread: components["schemas"]["Unread"][];
+            /**
              * Ai
              * @description failed: AI was asked for but the result is from rules only
              * @enum {string}
@@ -369,8 +374,25 @@ export interface components {
         Speaker: {
             /** Name */
             name: string;
-            /** Messagecount */
+            /**
+             * Messagecount
+             * @description Voice notes and photos count too
+             */
             messageCount: number;
+        };
+        /**
+         * Unread
+         * @description A message the rules could not read. It may hold a decision, so the user must check it.
+         */
+        Unread: {
+            /** Messageid */
+            messageId: string;
+            /**
+             * Kind
+             * @description media: WhatsApp did not say what it was. script: not written in English letters
+             * @enum {string}
+             */
+            kind: "voice" | "photo" | "video" | "document" | "media" | "deleted" | "script";
         };
     };
     responses: never;

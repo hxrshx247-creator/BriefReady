@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { ReviewRequest, ReviewResponse } from "../api/client";
 import { cut, speakerName } from "../lib/briefText";
-import { clock, isDisputed, longDate, sourceTag, type View } from "../lib/view";
+import { bothAnswers, clock, longDate, sourceTag, type View } from "../lib/view";
 import { Reply } from "./Reply";
 import { calm, type Active } from "./Workspace";
 
@@ -39,10 +39,11 @@ export function Chat({ request, view, active, replying, setReplying, onPick, onR
     if (box && replies) box.scrollTop = box.scrollHeight;
   }, [replies]);
 
-  const disputed = item && isDisputed(item) ? item.evidence : [];
+  const both = item && bothAnswers(item, view.messages);
+  const unread = new Set((view.unread ?? []).map((u) => u.messageId));
   const order = (messageId: string) => {
-    const first = disputed[0]?.messageId === messageId;
-    const last = disputed.at(-1)?.messageId === messageId;
+    const first = both?.earlier.messageId === messageId;
+    const last = both?.later.messageId === messageId;
     return first && last ? "Earlier and later" : first ? "Earlier" : last ? "Later" : "";
   };
 
@@ -72,14 +73,15 @@ export function Chat({ request, view, active, replying, setReplying, onPick, onR
             <div key={m.id} className="turn">
               {newReply && <p className="separator">New reply</p>}
               {!newReply && m.date && m.date !== before?.date && <p className="separator">{longDate(m.date)}</p>}
-              <div className={`message ${m.role}`} data-on={on}>
-                {m.role !== "system" && (
+              <div className={`message ${m.role}`} data-on={on} id={`message-${m.id}`} tabIndex={-1}>
+                {(m.role !== "system" || unread.has(m.id)) && (
                   <>
                     <span className="tag">{sourceTag(m.id, view.messages)}</span>
                     <p className="meta">
                       <b>{speakerName(m)}</b>
                       {m.time && <span>{clock(m.time)}</span>}
                       {place && <strong>{place}</strong>}
+                      {unread.has(m.id) && <strong>Not read</strong>}
                     </p>
                   </>
                 )}

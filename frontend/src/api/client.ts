@@ -9,6 +9,7 @@ export type HealthResponse = Schemas["HealthResponse"];
 export type Message = Schemas["Message"];
 export type Decision = Schemas["Decision"];
 export type Item = Schemas["Item"];
+export type Unread = Schemas["Unread"];
 export type Span = Schemas["Span"];
 export type Question = Schemas["Question"];
 export type Deliverable = Schemas["Deliverable"];

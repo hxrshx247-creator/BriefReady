@@ -45,7 +45,12 @@ class Clause:
 # ---------- cutting a message into clauses ----------
 
 _EMOJI = "\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D"
-_SENTENCE = re.compile(rf"[^\n.!?।{_EMOJI}]+(?:(?:(?<=\brs)\.|[.!?।](?![\s{_EMOJI}]|$))[^\n.!?।{_EMOJI}]*)*[.!?।]*", re.I)
+# "Home 🏠, about aur contact": an emoji inside a list does not end the sentence.
+_INNER = rf"[{_EMOJI}]+(?=[ \t]*(?:[,&+₹]|\d[\d,]*(?:\d{{3}}|k)\b|aur\b|and\b))"
+_SENTENCE = re.compile(
+    rf"[^\n.!?।{_EMOJI}]+(?:(?:(?<=\brs)\.|[.!?।](?![\s{_EMOJI}]|$)|{_INNER})[^\n.!?।{_EMOJI}]*)*[.!?।]*", re.I
+)
+_PAGES_HEAD = re.compile(r"^(?:\w+ ){0,2}pages?(?: \w+)?\s*:?$", re.I)
 _CUT = re.compile(
     r"(?<!\d),|,(?!\d)|;|\s[-–—]\s"
     r"|(?<=\s)(?:but|lekin|magar)(?=\s)"
@@ -85,6 +90,21 @@ def sentences(msg: ParsedMessage) -> list[tuple[int, int]]:
             if a < b:
                 out.append((a, b))
             start = end
+    return _join_page_list(msg.text, out)
+
+
+def _join_page_list(text: str, found: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """"Pages:" with one page on each line below it is one sentence."""
+    out: list[tuple[int, int]] = []
+    in_list = False
+    for a, b in found:
+        gap = text[out[-1][1] : a] if out else ""
+        short = len(text[a:b].split()) <= 3 and not re.search(r"\d{2,}|[?:]", text[a:b])
+        if in_list and short and gap.count("\n") == 1:
+            out[-1] = (out[-1][0], b)
+            continue
+        in_list = bool(_PAGES_HEAD.match(text[a:b]))
+        out.append((a, b))
     return out
 
 
@@ -344,6 +364,8 @@ def find_content(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]
             value = "Stock photos"
         elif who:
             value = "Client supplies them" if who == "client" else "Freelancer supplies them"
+        elif images and client and _HAVE.search(c.text) and not text and not rx("few|some|kuch|thod[aei]").search(c.text):
+            value = "Client supplies them"  # "we already have all the photos"
         elif _HAVE.search(c.text) or rx(r"supply|provide|send|share|bhej\w*|likh\w*").search(c.text):
             value = None
         else:
@@ -424,6 +446,8 @@ def find_deadline(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim
         if span_range and due:
             why = f"“{span_range[0]}” is a range, not one date."
             out.append(claim(c, client, item, None, problem="range_given", why=why))
+        elif full and due and len({_date_value(d) for d in _FULL_DATE.finditer(t)} - {None}) > 1:
+            out.append(claim(c, client, item, None, problem="range_given", why="Two dates were given, not one."))
         elif full and due:
             value = _date_value(full)
             why = None if value else f"“{full[0]}” is not a real date."
@@ -495,17 +519,26 @@ def find_domain_hosting(cs: list[Clause], client: bool, asked: set[str]) -> list
 
 AMOUNT = re.compile(
     r"(?P<cur>₹|\brs\.?|\binr|\brupees)?\s*(?<![\d.])(?P<a>\d[\d,]{0,12}(?:\.\d{1,4})?)(?![\d])\s*(?P<ka>k\b|thousand\b|haza+r\b|lakhs?\b|lacs?\b)?"
-    r"(?:\s*(?P<to>-|–|\bto\b|\bse\b|\bya\b|\bor\b)\s*(?:₹|rs\.?)?\s*(?P<b>\d[\d,]{0,12}(?:\.\d{1,4})?)(?!\d)\s*(?P<kb>k\b|thousand\b|haza+r\b|lakhs?\b|lacs?\b)?)?"
+    r"(?:\s*(?P<to>-|–|\bto\b|\bse\b|\bya\b|\bor\b|(?:\band\b|\baur\b)(?=\s*(?:₹|rs\.?)?\s*(?:\d[\d,]*\d{3}(?!\d)|\d[\d.]*\s*(?:k|thousand|haza+r|lakhs?|lacs?)\b)))\s*(?:₹|rs\.?)?\s*(?P<b>\d[\d,]{0,12}(?:\.\d{1,4})?)(?!\d)\s*(?P<kb>k\b|thousand\b|haza+r\b|lakhs?\b|lacs?\b)?)?"
     r"\s*(?P<cur2>/-|\brs\b|\brupees\b|\brupaye?\b|\binr\b)?",
     re.I,
 )
 _NOT_BUDGET = rx(
-    r"followers?|customers?|users?|visitors?|products?|orders?|students?|items|advance|above|delivery|per (?:month|plate|kg|piece|person)|monthly|discount|token"
+    r"sell|selling|sells|bechte|bechta|bechti|followers?|customers?|users?|visitors?|products?|orders?|students?|items|advance|above|delivery|per (?:month|plate|kg|piece|person)|monthly|discount|token"
 )
-_ABOUT = rx(r"around|approx\w*|lagbhag|karib|about|roughly|near(?:ly)?|~|ish|ke aas ?paas|aas ?paas")
+_OTHER_MONEY = re.compile(
+    r"(?:[$€£]|\b(?:usd|eur|gbp|aed|cad|aud|sgd)\b)\s*\d[\d,.]*(?:\s*(?:-|–|to)\s*[$€£]?\d[\d,.]*)?\s*k?\b"
+    r"|\d[\d,.]*\s*k?\s*(?:[$€£]|(?:usd|dollars?|eur|euros?|gbp|aed|dirhams?|cad|aud|sgd)\b)",
+    re.I,
+)
+_ABOUT = rx(r"like(?= ?(?:₹|rs\.? ?)?\d)|around|approx\w*|lagbhag|karib|about|roughly|near(?:ly)?|~|ish|ke aas ?paas|aas ?paas")
 _MAX = rx(r"max(?:imum)?|tak|under|up ?to|within|se (?:zyada|jyada|upar) (?:nahi+n?|mat)|not more than|no more than|less than|se kam|ke andar|limit")
 _CHEAP = rx(r"low budget|tight budget|small budget|budget (?:is )?(?:\w+ )?(?:kam|low|tight|limited|flexible|small)|cheap|sast[aei]|affordable|reasonable|best price|negotiable|kam (?:price|budget|paise)")
 _SCALE = {"k": 1000, "t": 1000, "h": 1000, "l": 100_000}
+
+
+# "Sorry, I can only do 18,000 now"
+_CAN_PAY = r"(?:can|could|will)(?: only)? (?:do|pay|spend|afford|give)|afford|spend|de (?:sakt[aei]|payenge|paunga|paungi)"
 
 
 def rupees(number: str, unit: str | None) -> int:
@@ -524,12 +557,16 @@ def find_budget(cs: list[Clause], client: bool, asked: set[str]) -> list[Claim]:
     for i, c in enumerate(cs):
         t = c.text
         named = BUDGET.search(t) or "budget.amount" in asked
+        if (other := _OTHER_MONEY.search(t)) and not _NOT_BUDGET.search(t):
+            why = f"“{other[0].strip()}” is not in rupees. BriefReady only reads budgets in rupees."
+            out.append(claim(c, client, "budget.amount", None, problem="details_missing", why=why))
+            continue
         for m in AMOUNT.finditer(t):
             if _NOT_BUDGET.search(t) or re.match(rf"\s*(?:{MONTH}|pages?|rounds?|days?|din|weeks?|baar)\b", t[m.end() :], re.I):
                 continue
             unit = m["ka"] or m["kb"]
             low = rupees(m["a"], unit)
-            money = m["cur"] or m["cur2"] or unit or (low >= 1000 and rx("final|fixed|lagega|lagenge|hoga").search(t))
+            money = m["cur"] or m["cur2"] or unit or (low >= 1000 and rx(rf"final|fixed|lagega|lagenge|hoga|{_CAN_PAY}").search(t))
             if not (money and (low >= 1000 or named)) and not (named and low >= 500):
                 continue
             if re.fullmatch(r"20[2-4]\d", m["a"]) and not money:
@@ -651,7 +688,7 @@ def find_project(cs: list[Clause], client: bool, _: set[str]) -> list[Claim]:
     c = cs[0]
     whole = Clause(c.msg, *c.sentence, c.sentence)
     if m := _FOR.search(whole.text):
-        who = m["who"].strip()
+        who = re.sub(r"\s+(?:please|pls|plz|sir|asap)$", "", m["who"].strip(), flags=re.I)
         det = (m["det"] or "").lower()
         if det in ("my", "our", "a", "an"):
             who = ("an " if who[0].lower() in "aeiou" else "a ") + who
@@ -714,8 +751,7 @@ def find(msg: ParsedMessage, client: bool, asked: set[str]) -> list[Claim]:
                     why = "This was listed, but it does not fit the usual website topics. Check what it means."
                     found.append(claim(c, client, f"other.{'_'.join(words[:5])}", None, problem="details_missing", why=why))
         out += found
-    unread = _OTHER_SCRIPT.findall(msg.text)
-    if client and not out and len(unread) >= 3:
+    if client and not out and other_script(msg.text):
         start, end = _tidy(msg.text, 0, len(msg.text))
         why = "BriefReady reads English and Hinglish in English letters. Read this message yourself."
         item = f"other.unread_{msg.id.replace('.', '_')}"
@@ -724,6 +760,10 @@ def find(msg: ParsedMessage, client: bool, asked: set[str]) -> list[Claim]:
 
 
 _OTHER_SCRIPT = re.compile(r"[\u0900-\u0DFF\u0600-\u06FF]")
+
+
+def other_script(text: str) -> bool:
+    return len(_OTHER_SCRIPT.findall(text)) >= 3
 
 
 def suggested_date(msg: ParsedMessage, quote: str) -> str | None:

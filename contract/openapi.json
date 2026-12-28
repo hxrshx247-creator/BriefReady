@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "BriefReady API",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/api/health": {
@@ -772,6 +772,14 @@
             "type": "array",
             "title": "Riskyphrases"
           },
+          "unread": {
+            "items": {
+              "$ref": "#/components/schemas/Unread"
+            },
+            "type": "array",
+            "title": "Unread",
+            "description": "In chat order. Never evidence, and never guessed at"
+          },
           "ai": {
             "type": "string",
             "enum": [
@@ -793,6 +801,7 @@
           "deliverables",
           "questions",
           "riskyPhrases",
+          "unread",
           "ai"
         ],
         "title": "ReviewResponse"
@@ -878,7 +887,8 @@
           "messageCount": {
             "type": "integer",
             "minimum": 1.0,
-            "title": "Messagecount"
+            "title": "Messagecount",
+            "description": "Voice notes and photos count too"
           }
         },
         "additionalProperties": false,
@@ -888,6 +898,36 @@
           "messageCount"
         ],
         "title": "Speaker"
+      },
+      "Unread": {
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "title": "Messageid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "photo",
+              "video",
+              "document",
+              "media",
+              "deleted",
+              "script"
+            ],
+            "title": "Kind",
+            "description": "media: WhatsApp did not say what it was. script: not written in English letters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "messageId",
+          "kind"
+        ],
+        "title": "Unread",
+        "description": "A message the rules could not read. It may hold a decision, so the user must check it."
       }
     }
   }
