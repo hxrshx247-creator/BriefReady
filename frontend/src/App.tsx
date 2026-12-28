@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getHealth, reviewChat, type ReviewRequest, type ReviewResponse } from "./api/client";
 import { emptyEdits, type Draft, type Edits } from "./api/draft";
+import { DecisionMap } from "./components/DecisionMap";
 import { Landing } from "./components/Landing";
 import { Setup } from "./components/Setup";
 import { TopBar } from "./components/TopBar";
@@ -108,6 +109,15 @@ export function App() {
     notify({ text, undo: undoTo(old, shown) });
   }
 
+  function toDecision(key: string) {
+    setTab("brief");
+    requestAnimationFrame(() => {
+      const heading = document.getElementById(`decision-${key}`);
+      heading?.closest("section")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      heading?.focus({ preventScroll: true });
+    });
+  }
+
   function toQuestions() {
     setTab("questions");
     requestAnimationFrame(() => {
@@ -132,6 +142,9 @@ export function App() {
                 {view.readiness.settled} of {view.readiness.total} settled
               </span>
             </p>
+            <div className="wide-only">
+              <DecisionMap view={view} onJump={toDecision} />
+            </div>
             {questions > 0 && (
               <button className="link to-questions" onClick={toQuestions}>
                 {questions} {questions === 1 ? "question" : "questions"}
@@ -166,6 +179,7 @@ export function App() {
           onReview={review}
           onEditChat={() => go("setup")}
           onStartOver={() => startOver("Brief cleared.")}
+          onJump={toDecision}
         />
       )}
 

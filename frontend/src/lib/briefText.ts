@@ -31,11 +31,11 @@ export const shownDeliverables = (review: ReviewResponse, edits: Edits) => [
   ...edits.addedDeliverables.map((d) => ({ ...d, yours: true, added: true })),
 ];
 
-const yours = (is: boolean) => (is ? " (added by you)" : "");
+const yours = (is: boolean, added = true) => (is ? ` (${added ? "added" : "edited"} by you)` : "");
 
 export function checklistText(review: ReviewResponse, edits: Edits) {
   return shownDeliverables(review, edits)
-    .map((d) => `[${d.done ? "x" : " "}] ${d.text}${yours(d.yours)}`)
+    .map((d) => `[${d.done ? "x" : " "}] ${d.text}${yours(d.yours, d.added)}`)
     .join("\n");
 }
 
@@ -49,7 +49,7 @@ export function briefText(review: ReviewResponse, edits: Edits, language: Langua
   const messages = new Map(review.messages.map((m) => [m.id, m]));
   const line = (item: ViewItem, withQuote: boolean) => {
     const quotes = item.evidence.map((e) => `   ${speakerName(messages.get(e.messageId)!)}: “${e.quote}”`);
-    return [`- ${item.label}: ${item.edit ?? item.value ?? OPEN_VALUE}${yours(item.edit !== undefined)}`, ...(withQuote ? quotes : [])].join("\n");
+    return [`- ${item.label}: ${item.edit ?? item.value ?? OPEN_VALUE}${yours(item.edit !== undefined, !item.lostQuote)}`, ...(withQuote ? quotes : [])].join("\n");
   };
   const pick = (test: (i: ViewItem) => boolean, withQuote = true) =>
     view.items

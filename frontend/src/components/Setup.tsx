@@ -3,7 +3,7 @@ import { ApiError, parseChat, type ParseResponse, type ReviewRequest, type Revie
 import { errorText } from "../App";
 import { SAMPLES } from "../lib/samples";
 import { longDate } from "../lib/view";
-import { Tick } from "./icons";
+import { Arrow, Tick } from "./icons";
 
 interface Props {
   request: ReviewRequest;
@@ -30,7 +30,12 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
   const result = parsed?.text === text ? parsed.result : null;
   const speakers = result?.speakers ?? [];
   const client = speakers.length === 1 ? speakers[0].name : speakers.some((s) => s.name === request.clientSpeaker) ? request.clientSpeaker : null;
-  const chatDate = result?.messages.map((m) => m.date).filter(Boolean).at(-1);
+  const chatDate = result?.messages
+    .map((m) => m.date)
+    .filter(Boolean)
+    .at(-1);
+
+  const lines = result?.messages.filter((m) => !m.system).length ?? 0;
 
   const blocked = !text.trim()
     ? "Paste a chat to continue."
@@ -90,49 +95,73 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
     }
   }
 
-  return (
-    <main className="setup">
-      <div className="setup-head">
-        <h1>Paste the client’s chat</h1>
-        {onBack && (
-          <button className="button quiet" onClick={onBack}>
-            Back to brief
-          </button>
-        )}
-      </div>
-      <form className="setup-form" onSubmit={submit} noValidate>
-        <div className="setup-paste">
-          <div className="field-head">
-            <label htmlFor="chat">Request or WhatsApp chat</label>
-            {text && (
-              <button type="button" className="button quiet small" onClick={clear}>
-                Clear
-              </button>
-            )}
-          </div>
-          <textarea id="chat" ref={box} value={text} placeholder={"Client: Website chahiye, 3 pages\nMe: Kab tak?\nClient: Jaldi"} onChange={(e) => change(e.target.value)} aria-describedby="chat-help" />
-          <p className="hint" id="chat-help">
-            Names, dates and line breaks can stay as they are. Nothing is stored on our server.
-          </p>
-          {!text && (
-            <div className="samples">
-              <span>No chat at hand?</span>
-              {SAMPLES.map((s) => (
-                <button type="button" className="button quiet" key={s.name} onClick={() => change(s.text)}>
-                  {s.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+  const step = (done: boolean, number: number) => (
+    <span className={`step ${done ? "confirmed" : "missing"}`}>
+      {number}
+      <span className="sr-only">{done ? "Done" : "To do"}</span>
+    </span>
+  );
 
-        <div className="setup-rail">
-          <fieldset>
-            <legend>Client</legend>
+  return (
+    <main>
+      <form className="setup" onSubmit={submit} noValidate>
+        <section className="sheet">
+          <div className="sheet-head">
+            {step(!!result, 1)}
+            <div>
+              <h1>
+                <label htmlFor="chat">Paste the client’s chat</label>
+              </h1>
+              <p id="chat-help">A WhatsApp export or a one-line request. Keep the names, dates and line breaks.</p>
+            </div>
+          </div>
+          <textarea
+            id="chat"
+            ref={box}
+            value={text}
+            placeholder={"Client: Website chahiye, 3 pages\nMe: Kab tak?\nClient: Jaldi"}
+            onChange={(e) => change(e.target.value)}
+            aria-describedby="chat-help"
+          />
+          <div className="sheet-foot">
+            {text ? (
+              <p className="hint">
+                {result && `Read ${lines === 1 ? "1 message" : `${lines} messages`}${speakers.length ? ` from ${speakers.length === 1 ? "1 person" : `${speakers.length} people`}` : ""}. `}
+                Nothing is stored on our server.
+              </p>
+            ) : (
+              <>
+                <span>No chat at hand?</span>
+                {SAMPLES.map((s) => (
+                  <button type="button" className="button outline" key={s.name} onClick={() => change(s.text)}>
+                    {s.name}
+                  </button>
+                ))}
+              </>
+            )}
+            <div className="row">
+              {text && (
+                <button type="button" className="button plain" onClick={clear}>
+                  Clear
+                </button>
+              )}
+              {onBack && (
+                <button type="button" className="button plain" onClick={onBack}>
+                  Back to brief
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div className="rail">
+          <fieldset className="rail-step">
+            {step(!!result && !(speakers.length > 1 && !client), 2)}
+            <legend>Who is the client?</legend>
             {speakers.length > 1 ? (
-              <div className="chips">
+              <div className="people">
                 {speakers.map((s) => (
-                  <label key={s.name} className="chip">
+                  <label key={s.name} className="person">
                     <input
                       type="radio"
                       name="client"
@@ -142,54 +171,66 @@ export function Setup({ request, aiAvailable, onChange, onReview, onClear, onBac
                         onChange({ ...request, clientSpeaker: s.name });
                       }}
                     />
-                    <Tick />
-                    <span>{s.name}</span>
+                    <span className="square">
+                      <Tick />
+                    </span>
+                    <span className="person-name">{s.name}</span>
+                    <span className="hint">{s.messageCount === 1 ? "1 message" : `${s.messageCount} messages`}</span>
                   </label>
                 ))}
               </div>
             ) : (
-              <p className="hint">
-                {client ? `${client} is the only name, so they are the client.` : result ? "No names found, so every word is read as the client’s." : "The names appear here after you paste."}
+              <p className="rail-text">
+                {client ? `${client} is the only name, so they are the client.` : result ? "No names found, so every word is read as the client’s." : "The names in the chat will appear here."}
               </p>
             )}
           </fieldset>
 
-          <div className="rail-group">
-            <h2>Chat date</h2>
+          <div className="rail-step">
+            {step(!!(chatDate || (result && request.chatDate)), 3)}
+            <h2>When was it sent?</h2>
             {chatDate ? (
-              <p>
-                {longDate(chatDate)} <span className="note">From chat</span>
+              <p className="rail-text">
+                <strong>{longDate(chatDate)}</strong> From chat
               </p>
             ) : result ? (
-              <>
+              <div className="rail-text">
                 <label className="date">
-                  <span className="hint">No date in this chat. Add the day it was sent, so “kal” can become a real date.</span>
+                  <span>No date in this chat. Adding it is optional, and turns “kal” into a real date to check.</span>
                   <input type="date" value={request.chatDate ?? ""} onChange={(e) => onChange({ ...request, chatDate: e.target.value || null })} />
                 </label>
-                {request.chatDate && <span className="note">Entered by you</span>}
-              </>
+                {request.chatDate && (
+                  <p className="yours">
+                    <span className="yours-mark" /> Entered by you
+                  </p>
+                )}
+              </div>
             ) : (
-              <p className="hint">The date appears here after you paste.</p>
+              <p className="rail-text">The date in the chat will appear here.</p>
             )}
           </div>
 
-          {aiAvailable && (
-            <div className="rail-group">
-              <h2>AI help</h2>
-              <label className="ai">
-                <input type="checkbox" checked={request.useAi ?? false} onChange={(e) => onChange({ ...request, useAi: e.target.checked })} />
-                <span>Also use Google Gemini</span>
-              </label>
-              <p className="hint">Turning this on sends the chat to Google. Free-tier content is used to improve its products.</p>
-            </div>
-          )}
+          <div className="rail-ai">
+            {aiAvailable ? (
+              <>
+                <label className="ai">
+                  <input type="checkbox" checked={request.useAi ?? false} onChange={(e) => onChange({ ...request, useAi: e.target.checked })} />
+                  <span>Also use Google Gemini</span>
+                </label>
+                <p className="hint">Turning this on sends the chat to Google. Free-tier content is used to improve its products.</p>
+              </>
+            ) : (
+              <p className="hint">AI is off. Fixed rules read the chat, and nothing goes to an AI service.</p>
+            )}
+          </div>
 
-          <div className="setup-go">
-            <button className="button primary" type="submit" disabled={!!blocked} aria-disabled={busy} aria-describedby="setup-status">
-              {busy ? "Reviewing…" : "Review chat"}
+          <div className="go">
+            <button className="go-button" type="submit" disabled={!!blocked} aria-disabled={busy} aria-describedby="setup-status">
+              <span>{busy ? "Reviewing…" : "Review chat"}</span>
+              <Arrow />
             </button>
-            <p className="hint" id="setup-status" role="status">
-              {blocked || (slow ? "The server is waking up. This can take a minute." : "")}
+            <p id="setup-status" role="status">
+              {blocked || (slow ? "The server is waking up. This can take a minute." : "Ready to review.")}
             </p>
             {error && (
               <p className="error" role="alert">

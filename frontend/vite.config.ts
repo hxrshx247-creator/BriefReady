@@ -1,8 +1,27 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+/** Puts the stylesheet inside the page and asks for the main font at once. The page then paints
+ *  in one request and can never appear without its styling. */
+const instantPage = (): Plugin => ({
+  name: "instant-page",
+  apply: "build",
+  enforce: "post",
+  generateBundle(_, bundle) {
+    const page = bundle["index.html"];
+    const css = Object.values(bundle).find((f) => f.type === "asset" && f.fileName.endsWith(".css"));
+    const font = Object.keys(bundle).find((name) => /latin-latin-wght-normal.*\.woff2$/.test(name));
+    if (page?.type !== "asset" || css?.type !== "asset" || !font) throw new Error("instant-page: a file is missing from the build");
+    const link = /<link rel="stylesheet"[^>]*>/;
+    const html = String(page.source);
+    if (!link.test(html)) throw new Error("instant-page: no stylesheet link in index.html");
+    page.source = html.replace(link, () => `<link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin>\n    <style>${String(css.source).trim()}</style>`);
+    delete bundle[css.fileName];
+  },
+});
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), instantPage()],
   // In development the page and the API share one address, as they can when deployed.
   server: { proxy: { "/api": "http://127.0.0.1:8000" } },
   preview: { proxy: { "/api": "http://127.0.0.1:8000" } },

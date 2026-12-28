@@ -5,7 +5,7 @@ import ready from "../../../contract/fixtures/coaching-ready.json";
 import replied from "../../../contract/fixtures/sweet-shop-reply.json";
 import shop from "../../../contract/fixtures/sweet-shop.json";
 import { briefText, checklistText } from "./briefText";
-import { applyEdits, clock, groupReason, groupStatus, updatedByReply } from "./view";
+import { applyEdits, clock, groupReason, groupStatus, sourceTag, updatedByReply } from "./view";
 
 const load = (f: { review: unknown }) => f.review as ReviewResponse;
 const groups = (review: ReviewResponse, edits = emptyEdits()) => {
@@ -46,7 +46,7 @@ describe("edits", () => {
     expect(view.readiness).toMatchObject({ settled: 5, status: "ask_first" });
     expect(view.deliverables.some((d) => d.itemId === "pages.list")).toBe(false);
     expect(checklistText(load(shop), edits)).toBe("");
-    expect(briefText(load(shop), edits, "en").split("UNCLEAR")[1]).toContain("- Pages: Home, Shop (added by you)");
+    expect(briefText(load(shop), edits, "en").split("UNCLEAR")[1]).toContain("- Pages: Home, Shop (edited by you)");
   });
 
   it("never confirm an open point", () => {
@@ -64,6 +64,13 @@ it("marks only rows the newest reply speaks to", () => {
   const items = load(replied).items.filter((i) => updatedByReply(i, 1)).map((i) => i.id);
   expect(items).toContain("deadline.date");
   expect(items).not.toContain("pages.list");
+});
+
+it("names sources the way the chat shows them", () => {
+  const { messages } = load(replied);
+  expect(sourceTag("m3", messages)).toBe("M3");
+  const inReply = messages.filter((m) => m.id.startsWith("r1.")).length;
+  expect(sourceTag("r1.1", messages)).toBe(inReply > 1 ? "R1.1" : "R1");
 });
 
 it("reads times", () => {

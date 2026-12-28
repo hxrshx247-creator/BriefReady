@@ -1,14 +1,14 @@
 import { useState, type FormEvent, type RefObject } from "react";
-import type { Decision, ReviewResponse } from "../api/client";
+import type { ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
 import { briefText, OPEN_VALUE, speakerName, type Language } from "../lib/briefText";
-import { clock, groupReason, groupStatus, updatedByReply, type View, type ViewItem } from "../lib/view";
+import { clock, editMark, groupReason, groupStatus, longDate, sectionName, sourceTag, updatedByReply, type View, type ViewItem } from "../lib/view";
 import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
 import { Pencil } from "./icons";
 import { LabelsDialog } from "./LabelsDialog";
-import { StatusLabel } from "./StatusLabel";
+import { Block, Status } from "./Status";
 import type { SetEdits } from "./Workspace";
 
 interface Props {
@@ -27,14 +27,12 @@ interface Props {
   notify: (toast: Toast) => void;
 }
 
-/** Shorter section names for the page. The copied brief keeps the server's. */
-const NAMES: Partial<Record<Decision["key"], string>> = { content: "Content", budget: "Budget" };
-
 const without = <T,>(record: Record<string, T>, key: string) => Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
 
 export function Brief({ heading, client, review, view, edits, setEdits, settledBefore, replies, active, rowId, onShowQuote, language, notify }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const others = view.items.filter((i) => i.decision === null);
+  const chatDate = view.messages.find((m) => m.date)?.date;
   const { settled, total } = view.readiness;
 
   const setItem = (id: string, value: string | null) => {
@@ -72,11 +70,10 @@ export function Brief({ heading, client, review, view, edits, setEdits, settledB
       </div>
       <p className="brief-note">
         {settledBefore !== null && (
-          <strong>
-            {settledBefore === settled ? `Still ${settled} of ${total} settled after this reply.` : `From ${settledBefore} to ${settled} of ${total} settled after this reply.`}
-          </strong>
+          <strong>{settledBefore === settled ? `Still ${settled} of ${total} settled after this reply.` : `From ${settledBefore} to ${settled} of ${total} settled after this reply.`}</strong>
         )}{" "}
-        Select a value to edit it. <LabelsDialog />
+        {view.messages.filter((m) => m.role !== "system").length === 1 ? "1 message" : `${view.messages.filter((m) => m.role !== "system").length} messages`}
+        {chatDate && `, ${longDate(chatDate)}`}. Select any value to edit it. <LabelsDialog />
       </p>
 
       {view.decisions.map((d, i) => {
@@ -85,14 +82,11 @@ export function Brief({ heading, client, review, view, edits, setEdits, settledB
         const reason = groupReason(items, view);
         return (
           <section className="decision" key={d.key} aria-labelledby={`decision-${d.key}`}>
-            <span className="number" aria-hidden="true">
-              {i + 1}
-            </span>
+            <Block number={i + 1} status={status} />
             <div className="decision-body">
-              <div className="decision-head">
-                <h2 id={`decision-${d.key}`}>{NAMES[d.key] ?? d.label}</h2>
-                <StatusLabel key={status} status={status} />
-              </div>
+              <h2 id={`decision-${d.key}`} tabIndex={-1}>
+                {sectionName(d)}
+              </h2>
               <p className="reason fade" key={reason}>
                 {reason}
               </p>
@@ -110,12 +104,18 @@ export function Brief({ heading, client, review, view, edits, setEdits, settledB
             {others.map((it) => row(it, true))}
             {edits.addedItems.map((i) => (
               <li className="item" key={i.id}>
-                <p className="item-label">{i.label}</p>
-                <p className="value-text">{i.value}</p>
-                <p className="yours">Added by you</p>
-                <button className="link" aria-label={`Remove ${i.label}`} onClick={() => setEdits((e) => ({ ...e, addedItems: e.addedItems.filter((x) => x.id !== i.id) }))}>
-                  Remove
-                </button>
+                <div className="item-head">
+                  <p className="item-label">{i.label}</p>
+                </div>
+                <div className="item-body">
+                  <p className="value-text">{i.value}</p>
+                  <p className="yours">
+                    <span className="yours-mark" /> Added by you.{" "}
+                    <button className="link" aria-label={`Remove ${i.label}`} onClick={() => setEdits((e) => ({ ...e, addedItems: e.addedItems.filter((x) => x.id !== i.id) }))}>
+                      Remove
+                    </button>
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
@@ -148,48 +148,56 @@ function Row({ id, item, view, explain, updated, editing, active, onEdit, onSave
     <li className="item" id={id} data-active={active}>
       <div className="item-head">
         <p className="item-label">{item.label}</p>
-        <StatusLabel key={item.status} status={item.status} excluded={item.excluded} />
+        <Status key={item.status} status={item.status} excluded={item.excluded} />
       </div>
-      {editing ? (
-        <Editable label={item.label} start={shown ?? ""} onSave={onSave} onCancel={onCancel} />
-      ) : (
-        <button className="value" onClick={onEdit} data-open={shown === null} aria-label={`${item.label}: ${shown ?? OPEN_VALUE}. Edit`}>
-          <span>{shown ?? OPEN_VALUE}</span>
-          <Pencil />
-        </button>
-      )}
-      {!editing && item.edit !== undefined && (
-        <p className="yours">
-          Added by you.{" "}
-          {item.lostQuote && `The client’s words say: ${item.value}. `}
-          <button className="link" onClick={onReset}>
-            {item.lostQuote ? "Use the client’s words" : "Remove my text"}
+      <div className="item-body">
+        {editing ? (
+          <Editable label={item.label} start={shown ?? ""} onSave={onSave} onCancel={onCancel} />
+        ) : (
+          <button className="value" onClick={onEdit} data-open={shown === null} aria-label={`${item.label}: ${shown ?? OPEN_VALUE}. Edit`}>
+            <span>{shown ?? OPEN_VALUE}</span>
+            <Pencil />
           </button>
-        </p>
-      )}
-      {updated && <p className="updated">Updated from reply</p>}
-      {explain && item.status === "unclear" && !item.lostQuote && <p className="hint">{item.reason.text}</p>}
-      {item.evidence.length > 0 ? (
-        <button className="quote" onClick={onShowQuote} aria-pressed={active}>
-          {item.evidence.map((e, i) => {
-            const m = view.messages.find((x) => x.id === e.messageId)!;
-            return (
-              <span className="quote-line" key={`${e.messageId}-${e.start}`}>
-                <span className="quote-who">
-                  {disputed && i === 0 && "Earlier, "}
-                  {disputed && i === item.evidence.length - 1 && "Later, "}
-                  {speakerName(m)}
-                  {m.time && `, ${clock(m.time)}`}
-                </span>{" "}
-                <q>{e.quote}</q>
-              </span>
-            );
-          })}
-          <span className="see">See quote</span>
-        </button>
-      ) : (
-        <p className="no-words">No client words found</p>
-      )}
+        )}
+        {!editing && item.edit !== undefined && (
+          <p className="yours">
+            <span className="yours-mark" /> {editMark(item)}. {item.lostQuote && `The client’s words say: ${item.value}. `}
+            <button className="link" onClick={onReset}>
+              {item.lostQuote ? "Use the client’s words" : "Remove my text"}
+            </button>
+          </p>
+        )}
+        {updated && (
+          <p className="updated">
+            <span className="reply-mark" /> Updated from reply
+          </p>
+        )}
+        {explain && item.status === "unclear" && !item.lostQuote && <p className="hint">{item.reason.text}</p>}
+        {item.evidence.length > 0 ? (
+          <button className="quote" onClick={onShowQuote} aria-pressed={active}>
+            {item.evidence.map((e, i) => {
+              const m = view.messages.find((x) => x.id === e.messageId)!;
+              return (
+                <span className="quote-line" key={`${e.messageId}-${e.start}`}>
+                  <span className="tag" data-status={active ? item.status : undefined}>
+                    {sourceTag(m.id, view.messages)}
+                  </span>{" "}
+                  <span className="quote-who">
+                    {disputed && i === 0 && "Earlier, "}
+                    {disputed && i === item.evidence.length - 1 && "Later, "}
+                    {speakerName(m)}
+                    {m.time && `, ${clock(m.time)}`}
+                  </span>{" "}
+                  <q>{e.quote}</q>
+                </span>
+              );
+            })}
+            <span className="see">See quote</span>
+          </button>
+        ) : (
+          <p className="no-words">No client words found</p>
+        )}
+      </div>
     </li>
   );
 }
@@ -209,7 +217,7 @@ function AddLine({ setEdits }: { setEdits: SetEdits }) {
 
   if (!adding)
     return (
-      <button className="button quiet" onClick={() => setAdding(true)}>
+      <button className="button outline" onClick={() => setAdding(true)}>
         Add a line
       </button>
     );
@@ -225,7 +233,7 @@ function AddLine({ setEdits }: { setEdits: SetEdits }) {
       </label>
       <div className="row">
         <button className="button primary">Add</button>
-        <button type="button" className="button quiet" onClick={() => setAdding(false)}>
+        <button type="button" className="button plain" onClick={() => setAdding(false)}>
           Cancel
         </button>
       </div>
