@@ -1,4 +1,4 @@
-import type { Item, ReviewResponse } from "../api/client";
+import type { Decision, Item, Message, ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 
 /** What the screen shows: the server's answer with the user's edits laid over it.
@@ -104,6 +104,20 @@ export function groupReason(items: ViewItem[], view: View): string {
   ];
   return upperFirst(parts.join("; "));
 }
+
+/** Shorter section names for the page. The copied brief keeps the server's. */
+const SHORT: Partial<Record<Decision["key"], string>> = { content: "Content", budget: "Budget" };
+export const sectionName = (d: Decision) => SHORT[d.key] ?? d.label;
+
+/** The name a message goes by on screen: M3 in the chat, R1 or R1.2 in a reply. */
+export function sourceTag(id: string, messages: Message[]) {
+  const [part, line] = id.toUpperCase().split(".");
+  const lines = line ? messages.filter((m) => m.id.startsWith(`${id.split(".")[0]}.`)).length : 1;
+  return lines > 1 ? `${part}.${line}` : part;
+}
+
+/** Filling a gap adds words. Changing the client's edits them. */
+export const editMark = (item: ViewItem) => (item.lostQuote ? "Edited by you" : "Added by you");
 
 /** Rows whose words come from the newest reply. */
 export function updatedByReply(item: Item, replies: number) {

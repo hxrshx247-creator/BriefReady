@@ -6,11 +6,11 @@ import { Copy, Tick } from "./icons";
 interface Props {
   children: string;
   text: () => string;
-  kind?: "primary" | "quiet";
+  kind?: "primary" | "outline";
   notify: (toast: Toast) => void;
 }
 
-export function CopyButton({ children, text, kind = "quiet", notify }: Props) {
+export function CopyButton({ children, text, kind = "outline", notify }: Props) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);

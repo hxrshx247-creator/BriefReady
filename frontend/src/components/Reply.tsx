@@ -4,11 +4,12 @@ import { errorText } from "../App";
 
 interface Props {
   request: ReviewRequest;
+  open: boolean;
+  setOpen: (open: boolean) => void;
   onReview: (request: ReviewRequest) => Promise<ReviewResponse>;
 }
 
-export function Reply({ request, onReview }: Props) {
-  const [open, setOpen] = useState(false);
+export function Reply({ request, open, setOpen, onReview }: Props) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,11 +49,11 @@ export function Reply({ request, onReview }: Props) {
     return (
       <div className="reply">
         <div className="row">
-          <button ref={opener} className="button quiet" onClick={() => setOpen(true)}>
+          <button ref={opener} className="button outline" onClick={() => setOpen(true)}>
             Add client reply
           </button>
           {replies.length > 0 && (
-            <button className="button quiet" aria-disabled={busy} onClick={() => !busy && void run(replies.slice(0, -1))}>
+            <button className="button plain" aria-disabled={busy} onClick={() => !busy && void run(replies.slice(0, -1))}>
               Remove last reply
             </button>
           )}
@@ -76,7 +77,7 @@ export function Reply({ request, onReview }: Props) {
         <button className="button primary" aria-disabled={busy}>
           {busy ? "Reviewing…" : "Review reply"}
         </button>
-        <button type="button" className="button quiet" onClick={close}>
+        <button type="button" className="button plain" onClick={close}>
           Cancel
         </button>
       </div>

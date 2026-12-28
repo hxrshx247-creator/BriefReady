@@ -30,10 +30,10 @@ export function Editable({ label, start, onSave, onCancel }: Props) {
     <div className="editable">
       <textarea ref={box} aria-label={label} value={text} rows={Math.min(4, Math.ceil(text.length / 60) || 1)} onChange={(e) => setText(e.target.value)} onKeyDown={key} />
       <div className="row">
-        <button className="button primary small" onClick={save}>
+        <button className="button primary" onClick={save}>
           Save
         </button>
-        <button className="button quiet small" onClick={onCancel}>
+        <button className="button plain" onClick={onCancel}>
           Cancel
         </button>
       </div>

@@ -48,56 +48,57 @@ export function Checklist({ review, edits, setEdits, notify }: Props) {
         )}
       </div>
       <div>
-      <ul>
-        {rows.map((row) => (
-          <li key={row.id}>
-            {editing === row.id ? (
-              <Editable
-                label="Deliverable"
-                start={row.text}
-                onCancel={() => setEditing(null)}
-                onSave={(v) => {
-                  if (v !== row.text) change(row, { text: v });
-                  setEditing(null);
-                }}
-              />
-            ) : (
-              <>
-                <label>
-                  <input type="checkbox" checked={row.done} onChange={(e) => change(row, { done: e.target.checked })} />
-                  <span>
-                    {row.text}
-                    {row.yours && <span className="yours">Added by you</span>}
+        <ul>
+          {rows.map((row) => (
+            <li key={row.id}>
+              {editing === row.id ? (
+                <Editable
+                  label="Deliverable"
+                  start={row.text}
+                  onCancel={() => setEditing(null)}
+                  onSave={(v) => {
+                    if (v !== row.text) change(row, { text: v });
+                    setEditing(null);
+                  }}
+                />
+              ) : (
+                <>
+                  <label>
+                    <input type="checkbox" checked={row.done} onChange={(e) => change(row, { done: e.target.checked })} />
+                    <span>
+                      {row.text}
+                      {row.yours && (
+                        <span className="yours">
+                          <span className="yours-mark" /> {row.added ? "Added" : "Edited"} by you
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                  <span className="row">
+                    <button className="button plain" aria-label={`Edit ${row.text}`} onClick={() => setEditing(row.id)}>
+                      Edit
+                    </button>
+                    <button className="button plain" aria-label={`Remove ${row.text}`} onClick={() => change(row, { removed: true })}>
+                      Remove
+                    </button>
                   </span>
-                </label>
-                <span className="row">
-                  <button className="button quiet small" aria-label={`Edit ${row.text}`} onClick={() => setEditing(row.id)}>
-                    Edit
-                  </button>
-                  <button className="button quiet small" aria-label={`Remove ${row.text}`} onClick={() => change(row, { removed: true })}>
-                    Remove
-                  </button>
-                </span>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-      {removed.length > 0 && (
-        <button
-          className="link"
-          onClick={() => setEdits((e) => ({ ...e, deliverables: Object.fromEntries(Object.entries(e.deliverables).map(([id, d]) => [id, { ...d, removed: false }])) }))}
-        >
-          Put back {removed.length === 1 ? "1 removed item" : `${removed.length} removed items`}
-        </button>
-      )}
-      <form className="add-deliverable" onSubmit={add}>
-        <label htmlFor="new-deliverable">Add a deliverable</label>
-        <div className="row">
-          <input id="new-deliverable" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} />
-          <button className="button quiet">Add</button>
-        </div>
-      </form>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+        {removed.length > 0 && (
+          <button className="link" onClick={() => setEdits((e) => ({ ...e, deliverables: Object.fromEntries(Object.entries(e.deliverables).map(([id, d]) => [id, { ...d, removed: false }])) }))}>
+            Put back {removed.length === 1 ? "1 removed item" : `${removed.length} removed items`}
+          </button>
+        )}
+        <form className="add-deliverable" onSubmit={add}>
+          <label htmlFor="new-deliverable">Add a deliverable</label>
+          <div className="row">
+            <input id="new-deliverable" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} />
+            <button className="button outline">Add</button>
+          </div>
+        </form>
       </div>
     </section>
   );

@@ -3,9 +3,11 @@ import type { ReviewRequest, ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
 import type { Language } from "../lib/briefText";
-import type { View } from "../lib/view";
+import { updatedByReply, type View } from "../lib/view";
 import { Brief } from "./Brief";
 import { Chat } from "./Chat";
+import { Connector } from "./Connector";
+import { DecisionMap } from "./DecisionMap";
 import { Checklist } from "./Checklist";
 import { Questions } from "./Questions";
 
@@ -31,23 +33,32 @@ interface Props {
   onReview: (request: ReviewRequest) => Promise<ReviewResponse>;
   onEditChat: () => void;
   onStartOver: () => void;
+  onJump: (key: string) => void;
 }
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const beside = () => matchMedia("(min-width: 1024px)").matches;
 const rowId = (itemId: string) => `row-${itemId}`;
 
-export function Workspace({ request, review, view, edits, settledBefore, tab, setTab, setEdits, notify, onReview, onEditChat, onStartOver }: Props) {
+export function Workspace({ request, review, view, edits, settledBefore, tab, setTab, setEdits, notify, onReview, onEditChat, onStartOver, onJump }: Props) {
   const [active, setActive] = useState<Active | null>(null);
   const [language, setLanguage] = useState<Language>("hinglish");
+  const [replying, setReplying] = useState(false);
+  const split = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const client = useMemo(() => review.messages.find((m) => m.role === "client" && m.speaker)?.speaker ?? null, [review]);
 
   useEffect(() => {
-    setActive(null);
+    // Beside the chat, open with one link drawn: what the reply changed, or else the first open point.
+    const quoted = review.items.filter((i) => i.decision && i.evidence.length);
+    const replies = request.replies?.length ?? 0;
+    const first = quoted.find((i) => updatedByReply(i, replies)) ?? quoted.find((i) => i.status === "unclear");
+    setActive(first && beside() ? { id: first.id, from: "brief" } : null);
+    setReplying(false);
     setTab("brief");
     heading.current?.focus({ preventScroll: true });
-  }, [review, setTab]);
+    // Only a new review starts over, never an edit or a tab change.
+  }, [review]);
 
   const toRow = (id: string, focus: boolean) =>
     requestAnimationFrame(() => {
@@ -57,7 +68,6 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
     });
 
   function fromBrief(id: string) {
-    if (active?.id === id && beside()) return setActive(null);
     setActive({ id, from: "brief" });
     if (!beside()) setTab("chat");
   }
@@ -66,6 +76,12 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
     setActive({ id, from: "chat" });
     if (!beside()) setTab("brief");
     toRow(id, !beside());
+  }
+
+  function reply() {
+    setTab("chat");
+    setReplying(true);
+    window.scrollTo({ top: beside() ? 0 : document.body.scrollHeight });
   }
 
   const selected = view.items.find((i) => i.id === active?.id);
@@ -91,12 +107,18 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
         {selected && `Showing the words behind ${selected.label}`}
       </p>
 
-      <div className="split">
+      <div className="phone-only">
+        <DecisionMap view={view} onJump={onJump} />
+      </div>
+
+      <div className="split" ref={split}>
         <Chat
           request={request}
           view={view}
           active={active}
           onPick={fromChat}
+          replying={replying}
+          setReplying={setReplying}
           onReview={onReview}
           onEdit={onEditChat}
           onStartOver={onStartOver}
@@ -120,10 +142,11 @@ export function Workspace({ request, review, view, edits, settledBefore, tab, se
           language={language}
           notify={notify}
         />
+        <Connector split={split} activeId={active?.id ?? null} version={view} />
       </div>
 
       <div className="after">
-        <Questions review={review} view={view} edits={edits} setEdits={setEdits} language={language} setLanguage={setLanguage} client={client} notify={notify} />
+        <Questions review={review} view={view} edits={edits} setEdits={setEdits} language={language} setLanguage={setLanguage} client={client} notify={notify} onReply={reply} />
         <Checklist review={review} edits={edits} setEdits={setEdits} notify={notify} />
       </div>
     </main>

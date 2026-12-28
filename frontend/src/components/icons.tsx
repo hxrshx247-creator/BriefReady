@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
 const icon = (paths: ReactNode) => () => (
-  <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
     {paths}
   </svg>
 );
 
+export const Arrow = icon(<path d="M2.5 8h11M9 3.500 13.500 8 9 12.500" />);
 export const Tick = icon(<path d="m3 8.500 3.250 3.250L13 5" />);
 export const Question = icon(
   <>

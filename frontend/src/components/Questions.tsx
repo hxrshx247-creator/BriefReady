@@ -3,10 +3,10 @@ import type { Question, ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
 import { briefText, questionsText, type Language } from "../lib/briefText";
-import type { View } from "../lib/view";
+import { groupStatus, type View } from "../lib/view";
 import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
-import { Pencil } from "./icons";
+import { Pencil, Tick } from "./icons";
 import type { SetEdits } from "./Workspace";
 
 interface Props {
@@ -18,9 +18,10 @@ interface Props {
   setLanguage: (l: Language) => void;
   client: string | null;
   notify: (toast: Toast) => void;
+  onReply: () => void;
 }
 
-export function Questions({ review, view, edits, setEdits, language, setLanguage, client, notify }: Props) {
+export function Questions({ review, view, edits, setEdits, language, setLanguage, client, notify, onReply }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const { questions } = review;
   const items = new Map(view.items.map((i) => [i.id, i]));
@@ -50,7 +51,19 @@ export function Questions({ review, view, edits, setEdits, language, setLanguage
               <span>{text}</span>
               <Pencil />
             </button>
-            <p className="hint">Settles {q.itemIds.map((id) => items.get(id)?.label).join(", ")}</p>
+            <p className="settles">
+              <span className="feeds" aria-hidden="true">
+                {view.decisions.map((d, n) => {
+                  const own = d.itemIds.filter((id) => q.itemIds.includes(id)).map((id) => items.get(id)!.status);
+                  return own.length ? (
+                    <span key={d.key} className={`square ${groupStatus(own.map((status) => ({ status })))}`}>
+                      {n + 1}
+                    </span>
+                  ) : null;
+                })}
+              </span>
+              Settles {q.itemIds.map((id) => items.get(id)?.label).join(", ")}
+            </p>
           </div>
         )}
       </li>
@@ -67,13 +80,14 @@ export function Questions({ review, view, edits, setEdits, language, setLanguage
       <div className="band">
         <div className="band-inner">
           <h2 id="questions-title" tabIndex={-1}>
-            {count ? `${count} ${count === 1 ? "question" : "questions"} for ${client ?? "the client"}` : "Questions"}
+            {count ? `Ask ${client ?? "the client"} ${count === 1 ? "this question" : `these ${count} questions`}` : "Questions"}
           </h2>
           {count > 0 && (
             <div className="band-actions">
               <div className="switch" role="group" aria-label="Language of the questions">
                 {(["hinglish", "en"] as const).map((l) => (
                   <button key={l} aria-pressed={language === l} onClick={() => setLanguage(l)}>
+                    {language === l && <Tick />}
                     {l === "en" ? "English" : "Hinglish"}
                   </button>
                 ))}
@@ -89,17 +103,27 @@ export function Questions({ review, view, edits, setEdits, language, setLanguage
       </div>
       {count === 0 && (
         <div className="empty">
-          <p>{edited ? "You changed a confirmed point. Send the brief to the client and get a clear yes to it." : "Nothing left to ask. Send the brief to the client for a final yes before you start."}</p>
+          <p>
+            {edited ? "You changed a confirmed point. Send the brief to the client and get a clear yes to it." : "Nothing left to ask. Send the brief to the client for a final yes before you start."}
+          </p>
           <CopyButton kind="primary" text={() => briefText(review, edits, language)} notify={notify}>
             Copy brief
           </CopyButton>
         </div>
       )}
-      {groups.map((g) => (
+      {groups.map((g, i) => (
         <div className="offset" key={g.title}>
           <div>
             <h3>{g.title}</h3>
-            <p className="hint">{g.about}</p>
+            <p className="about">{g.about}</p>
+            {i === 0 && (
+              <div className="next">
+                <p>Copy the questions, send them on WhatsApp, then paste the answer here. The brief updates itself.</p>
+                <button className="button outline" onClick={onReply}>
+                  Add client reply
+                </button>
+              </div>
+            )}
           </div>
           <ol className={g.kind}>{g.rows.map(row)}</ol>
         </div>

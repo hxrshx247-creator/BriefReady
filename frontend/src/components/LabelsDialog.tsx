@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { StatusLabel } from "./StatusLabel";
+import { Status } from "./Status";
 
 export function LabelsDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -26,14 +26,17 @@ export function LabelsDialog() {
           </ul>
           <dl>
             <dt>
-              <StatusLabel status="unclear" />
+              <Status status="unclear" />
             </dt>
             <dd>Someone mentioned it, but it failed a check.</dd>
             <dt>
-              <StatusLabel status="missing" />
+              <Status status="missing" />
             </dt>
             <dd>No words about it were found.</dd>
           </dl>
+          <p>
+            <span className="yours-mark" /> marks words that are yours, not the client’s. <span className="reply-mark" /> marks what the newest reply changed.
+          </p>
           <p>A section is Confirmed when every point in it is. If you edit a Confirmed point it becomes Unclear, because the client’s quote no longer backs it.</p>
           <form method="dialog">
             <button className="button primary">Close</button>
