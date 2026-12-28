@@ -2,13 +2,13 @@ import { useState, type FormEvent, type RefObject } from "react";
 import type { ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
 import type { Toast } from "../App";
-import { briefText, OPEN_VALUE, speakerName, type Language } from "../lib/briefText";
-import { clock, editMark, groupReason, longDate, sectionName, sourceTag, updatedByReply, type View, type ViewItem } from "../lib/view";
+import { briefText, OPEN_VALUE, questionsText, speakerName, type Language } from "../lib/briefText";
+import { clock, editMark, groupReason, isDisputed, longDate, sectionName, sourceTag, updatedByReply, type View, type ViewItem } from "../lib/view";
 import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
 import { Pencil } from "./icons";
 import { LabelsDialog } from "./LabelsDialog";
-import { Status } from "./Status";
+import { Status, WORDS } from "./Status";
 import type { SetEdits } from "./Workspace";
 
 interface Props {
@@ -23,17 +23,20 @@ interface Props {
   active: string | null;
   rowId: (itemId: string) => string;
   onShowQuote: (itemId: string) => void;
+  onShowRow: (itemId: string) => void;
   language: Language;
   notify: (toast: Toast) => void;
 }
 
 const without = <T,>(record: Record<string, T>, key: string) => Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
 
-export function Brief({ heading, client, review, view, edits, setEdits, settledBefore, replies, active, rowId, onShowQuote, language, notify }: Props) {
+export function Brief({ heading, client, review, view, edits, setEdits, settledBefore, replies, active, rowId, onShowQuote, onShowRow, language, notify }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const others = view.items.filter((i) => i.decision === null);
   const chatDate = view.messages.find((m) => m.date)?.date;
   const { settled, total } = view.readiness;
+  const questions = review.questions.length;
+  const clashes = view.items.filter((i) => i.status === "unclear" && isDisputed(i));
 
   const setItem = (id: string, value: string | null) => {
     setEdits((e) => ({ ...e, items: value === null ? without(e.items, id) : { ...e.items, [id]: value } }));
@@ -73,8 +76,37 @@ export function Brief({ heading, client, review, view, edits, setEdits, settledB
           <strong>{settledBefore === settled ? `Still ${settled} of ${total} settled after this reply.` : `From ${settledBefore} to ${settled} of ${total} settled after this reply.`}</strong>
         )}{" "}
         {view.messages.filter((m) => m.role !== "system").length === 1 ? "1 message" : `${view.messages.filter((m) => m.role !== "system").length} messages`}
-        {chatDate && `, ${longDate(chatDate)}`}. Select any value to edit it. <LabelsDialog />
+        {chatDate && `, ${longDate(chatDate)}`}. Select any point to see the words behind it. <LabelsDialog />
       </p>
+
+      {(clashes.length > 0 || questions > 0) && (
+        <ul className="first">
+          {clashes.map((item) => (
+            <li key={item.id}>
+              <div>
+                <h2>{client ?? "The client"} gave two different answers</h2>
+                <p>
+                  {item.label}: {item.evidence.map((e, i) => `${i ? "then " : ""}${sourceTag(e.messageId, view.messages)} “${e.quote}”`).join(", ")}
+                </p>
+              </div>
+              <button className="button outline" onClick={() => onShowRow(item.id)} aria-label={`Show both answers about ${item.label}`}>
+                Show both
+              </button>
+            </li>
+          ))}
+          {questions > 0 && (
+            <li>
+              <div>
+                <h2>Next: ask {questions === 1 ? "1 question" : `${questions} questions`}</h2>
+                <p>Paste them in WhatsApp, then add the client’s answer here.</p>
+              </div>
+              <CopyButton kind="primary" text={() => questionsText(review, edits, language)} notify={notify}>
+                Copy questions for WhatsApp
+              </CopyButton>
+            </li>
+          )}
+        </ul>
+      )}
 
       {view.decisions.map((d, i) => {
         const items = view.items.filter((it) => it.decision === d.key);
@@ -134,20 +166,39 @@ interface RowProps {
 }
 
 function Row({ id, item, view, explain, updated, editing, active, onEdit, onSave, onReset, onCancel, onShowQuote }: RowProps) {
-  const disputed = item.reason.code === "contradiction" && item.evidence.length > 1;
+  const disputed = isDisputed(item);
+  const quoted = item.evidence.length > 0;
   const shown = item.edit ?? item.value;
   return (
     <li className="item" id={id} data-active={active}>
       <p className="item-label">{item.label}</p>
-      <Status status={item.status} excluded={item.excluded} />
+      {quoted ? (
+        <button className="item-status" onClick={onShowQuote} aria-label={`${item.excluded ? "Not included" : WORDS[item.status]}. Show the words behind ${item.label}`}>
+          <Status status={item.status} excluded={item.excluded} />
+        </button>
+      ) : (
+        <span className="item-status">
+          <Status status={item.status} excluded={item.excluded} />
+        </span>
+      )}
       <div className="item-body">
         {editing ? (
           <Editable label={item.label} start={shown ?? ""} onSave={onSave} onCancel={onCancel} />
         ) : (
-          <button className="value" onClick={onEdit} data-open={shown === null} aria-label={`${item.label}: ${shown ?? OPEN_VALUE}. Edit`}>
-            <span>{shown ?? OPEN_VALUE}</span>
-            <Pencil />
-          </button>
+          <div className="value-row">
+            {quoted ? (
+              <button className="value" onClick={onShowQuote} data-open={shown === null} aria-label={`${item.label}: ${shown ?? OPEN_VALUE}. Show the words behind it`}>
+                <span>{shown ?? OPEN_VALUE}</span>
+              </button>
+            ) : (
+              <p className="value" data-open={shown === null}>
+                <span>{shown ?? OPEN_VALUE}</span>
+              </p>
+            )}
+            <button className="edit" onClick={onEdit} aria-label={`Edit ${item.label}`} title="Edit">
+              <Pencil />
+            </button>
+          </div>
         )}
         {!editing && item.edit !== undefined && (
           <p className="yours">

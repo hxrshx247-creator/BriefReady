@@ -11,7 +11,7 @@ whether it came from the rules or, later, from an AI model.
 import re
 from dataclasses import dataclass, field, replace
 
-from .claims import EXCLUDED, Claim, clauses, mentions_topic, rupees
+from .claims import AMOUNT, EXCLUDED, Claim, clauses, mentions_topic, rupees
 from .contract import Message
 from .phrases import BUT, EITHER_OR, NUMBER_WORDS, REFUSAL, SOFT, WEAK_YES, YES
 
@@ -169,6 +169,31 @@ def _pages(firm_claims: list[Claim]) -> Claim | str:
                    evidence=_unique([e for c in firm_claims for e in c.evidence]))  # fmt: skip
 
 
+def _range(claim: Claim, messages: dict[str, Message]) -> tuple[int, int] | None:
+    """The two ends of "8-10k"."""
+    for mid, a, b in claim.evidence:
+        m = next((m for m in AMOUNT.finditer(messages[mid].text[a:b]) if m["b"]), None)
+        if m:
+            unit = m["kb"] or m["ka"]
+            low, high = sorted((rupees(m["a"], m["ka"] or unit), rupees(m["b"], unit)))
+            return low, high
+    return None
+
+
+def _outside_range(final: Claim, checked: list[Claim], messages: dict[str, Message]) -> Claim | None:
+    """The client's own range from the same chat that the final amount does not fit."""
+    amount = _FIGURE.search(final.value or "")
+    if final.item != "budget.amount" or not amount:
+        return None
+    for c in checked:
+        ends = c.problem == "range_given" and messages[c.evidence[-1][0]].role == "client" and _range(c, messages)
+        if not ends or (REPLY_SETTLES_CONTRADICTION and _source(c) != _source(final)):
+            continue
+        if not ends[0] <= rupees(amount[0], None) <= ends[1]:
+            return c
+    return None
+
+
 def _unclear(claims: list[Claim], code: str, text: str) -> Verdict:
     return Verdict("unclear", None, _unique([e for c in claims for e in c.evidence])[:6], code, text)
 
@@ -202,6 +227,9 @@ def decide(claims: list[Claim], messages: dict[str, Message]) -> Verdict:
         if len({c.value for c in group}) > 1:
             return _unclear(group, "contradiction", "The client said two different things about this.")
         final = replace(group[-1], evidence=_unique([e for c in group for e in c.evidence]))
+        if clash := _outside_range(final, checked, messages):
+            both = sorted([clash, group[-1]], key=checked.index)
+            return _unclear(both, "contradiction", "The client said two different things about this.")
 
     # Doubt raised by the client after the firm words reopens the point.
     after = checked[max(i for i, c in enumerate(checked) if c.problem is None) + 1 :]

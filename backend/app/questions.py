@@ -6,6 +6,12 @@ from .claims import AMOUNT, indian, rupees, suggested_date
 from .contract import MAX_QUESTIONS, Item, Message, Question, QuestionText
 
 
+def _two_amounts(item: Item) -> tuple[str, str] | None:
+    """The first and the last amount the client named, as they wrote them."""
+    said = [m[0].strip() for e in item.evidence for m in AMOUNT.finditer(e.quote) if m["b"] or m["ka"] or rupees(m["a"], None) >= 500]
+    return (said[0], said[-1]) if said and said[0] != said[-1] else None
+
+
 def build(items: list[Item], messages: list[Message]) -> list[Question]:
     by_id = {i.id: i for i in items}
     chat = {m.id: m for m in messages}
@@ -58,8 +64,13 @@ def build(items: list[Item], messages: list[Message]) -> list[Question]:
                 m = next((m for m in AMOUNT.finditer(quotes("budget.amount")) if m["ka"] or m["kb"] or rupees(m["b"] or m["a"], None) >= 500), None)
                 if m:
                     amount = indian(rupees(m["b"] or m["a"], m["kb"] or m["ka"]))
-            en.append(f"Is {amount} the maximum budget?" if amount else "What is your maximum budget?")
-            hi.append(f"Budget maximum {amount} hai?" if amount else "Maximum budget kitna hai?")
+            said = _two_amounts(by_id["budget.amount"]) if by_id["budget.amount"].reason.code == "contradiction" else None
+            if said:
+                en.append(f"You first said “{said[0]}” and later “{said[1]}”. What is the final budget?")
+                hi.append(f"Pehle “{said[0]}” bola tha, baad mein “{said[1]}”. Final budget kitna hai?")
+            else:
+                en.append(f"Is {amount} the maximum budget?" if amount else "What is your maximum budget?")
+                hi.append(f"Budget maximum {amount} hai?" if amount else "Maximum budget kitna hai?")
         both = [n for i, n in (("domain.name", "domain"), ("hosting.provider", "hosting")) if i in money]
         if "budget.includes" in money:
             en.append(f"{'Does it' if 'budget.amount' in money else 'Does the price'} include the domain and hosting?")

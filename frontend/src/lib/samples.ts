@@ -1,15 +1,12 @@
-export const RAVI_SWEETS = {
-  client: "Ravi Sweets",
-  text: `12/01/26, 10:00 am - Ravi Sweets: Home, menu aur contact page chahiye
-12/01/26, 10:01 am - Harsha: Online ordering bhi chahiye?
-12/01/26, 10:02 am - Ravi Sweets: Dekhte hain
-12/01/26, 10:03 am - Ravi Sweets: Photos main bhej dunga. Kal tak ho jayega?
-12/01/26, 10:04 am - Harsha: Hosting main arrange kar dunga
-12/01/26, 10:05 am - Ravi Sweets: Budget 8-10k`,
-};
+import type { ReviewRequest, ReviewResponse } from "../api/client";
+import saved from "./sampleReview.json";
+
+/** The sample chat, and the server's own answer to it for when the server cannot be reached.
+ *  backend/save_sample.py renews the answer, and a backend test fails when it is out of date. */
+export const SAMPLE = saved as { request: ReviewRequest; review: ReviewResponse };
 
 export const SAMPLES = [
-  { name: "Ravi Sweets chat", text: RAVI_SWEETS.text },
+  { name: "Ravi Sweets chat", text: SAMPLE.request.text },
   {
     name: "One vague line",
     text: "Build a modern website for my bakery quickly. Something simple, like Zomato.",

@@ -81,11 +81,11 @@ export function Questions({ review, view, edits, setEdits, language, setLanguage
             </div>
             <div className="copy-questions">
               <CopyButton kind="primary" text={() => questionsText(review, edits, language)} notify={notify}>
-                Copy questions
+                Copy questions for WhatsApp
               </CopyButton>
             </div>
             <div className="next">
-              <p>Send them on WhatsApp, then paste the answer here. The brief updates itself.</p>
+              <p>Paste them in WhatsApp, then add the client’s answer here. The brief updates itself.</p>
               <button className="button outline" onClick={onReply}>
                 Add client reply
               </button>

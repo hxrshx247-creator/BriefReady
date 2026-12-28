@@ -160,3 +160,5 @@ Keep this list for the submission.
 - A clear "no" from the client now counts as a settled decision and is listed as "Not included". Not yet approved. `CLEAR_NO_SETTLES` in `checks.py` switches it off.
 - A firm later reply can settle an earlier contradiction. In the plan, any contradiction stayed unclear. Not yet approved. `REPLY_SETTLES_CONTRADICTION` in `checks.py` switches it off.
 - Both halves are hosted on Vercel at one address, instead of Vercel plus Render. Render's free servers sleep after 15 minutes and take about a minute to wake, which a visitor would see as a stalled page.
+- A budget outside the range the client gave earlier is now a contradiction. "8-10k", then "7k se zyada nahi", used to be confirmed at ₹7,000. The question names both amounts.
+- The sample chat is the plan's Ravi Sweets example plus one later message, "Budget 7k se zyada nahi". The fixtures keep the plan's six messages. If the server does not answer in 2.5 seconds, the page opens a saved result for the sample and says so.

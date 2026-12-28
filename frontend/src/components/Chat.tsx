@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { ReviewRequest, ReviewResponse } from "../api/client";
 import { cut, speakerName } from "../lib/briefText";
-import { clock, longDate, sourceTag, type View } from "../lib/view";
+import { clock, isDisputed, longDate, sourceTag, type View } from "../lib/view";
 import { Reply } from "./Reply";
 import { calm, type Active } from "./Workspace";
 
@@ -39,7 +39,7 @@ export function Chat({ request, view, active, replying, setReplying, onPick, onR
     if (box && replies) box.scrollTop = box.scrollHeight;
   }, [replies]);
 
-  const disputed = item?.reason.code === "contradiction" && item.evidence.length > 1 ? item.evidence : [];
+  const disputed = item && isDisputed(item) ? item.evidence : [];
   const order = (messageId: string) => {
     const first = disputed[0]?.messageId === messageId;
     const last = disputed.at(-1)?.messageId === messageId;

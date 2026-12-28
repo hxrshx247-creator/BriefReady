@@ -169,6 +169,48 @@ def test_time_is_read_from_the_header(stamp, expected):
     assert run(stamp, "Asha").messages[0].time == expected
 
 
+def budget(*lines, replies=()):
+    result = run("\n".join(f"Asha: {line}" if ":" not in line else line for line in lines), "Asha", replies)
+    question = next((q.text for q in result.questions if "budget.amount" in q.item_ids), None)
+    return next(i for i in result.items if i.id == "budget.amount"), question
+
+
+def test_an_amount_outside_an_earlier_range_is_a_contradiction():
+    item, question = budget("Budget 8-10k", "Me: ok", "Budget 7k se zyada nahi")
+    assert (item.status, item.reason.code) == ("unclear", "contradiction")
+    assert [e.quote for e in item.evidence] == ["Budget 8-10k", "Budget 7k se zyada nahi"]
+    assert "“8-10k”" in question.en and "“7k”" in question.en
+    assert "“8-10k”" in question.hinglish and "“7k”" in question.hinglish
+
+
+def test_the_later_range_contradicts_too():
+    item, _ = budget("Budget 15,000 final", "Me: ok", "Budget 8-10k")
+    assert item.status == "unclear"
+
+
+@pytest.mark.parametrize("later", ["Budget 9k final", "Budget 10k max", "Budget 8,000 fixed"])
+def test_an_amount_inside_the_range_settles_it(later):
+    item, _ = budget("Budget 8-10k", "Me: ok", later)
+    assert item.status == "confirmed"
+
+
+def test_a_reply_still_settles_an_earlier_range():
+    item, _ = budget("Budget 8-10k", "Me: ok", replies=["Budget 7k final"])
+    assert item.status == "confirmed"
+
+
+def test_two_firm_amounts_are_both_named_in_the_question():
+    item, question = budget("Budget 10,000 hai", "Me: ok", "Budget 7,000 se zyada nahi")
+    assert item.reason.code == "contradiction"
+    assert "“10,000”" in question.en and "“7,000”" in question.en
+
+
+def test_the_saved_sample_matches_the_real_rules():
+    """The page opens this copy when the server does not answer. To renew it: python save_sample.py"""
+    saved = json.loads((ROOT / "frontend/src/lib/sampleReview.json").read_text("utf-8"))
+    assert client.post("/api/review", json=saved["request"]).json() == saved["review"]
+
+
 def deadline_question(result):
     return next(q.text.en for q in result.questions if q.id == "q.deadline.date")
 

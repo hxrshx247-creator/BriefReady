@@ -105,6 +105,9 @@ export function groupReason(items: ViewItem[], view: View): string {
   return upperFirst(parts.join("; "));
 }
 
+/** The client gave more than one answer, and both are quoted. */
+export const isDisputed = (item: Item) => item.reason.code === "contradiction" && item.evidence.length > 1;
+
 /** Shorter section names for the page. The copied brief keeps the server's. */
 const SHORT: Partial<Record<Decision["key"], string>> = { content: "Content", budget: "Budget" };
 export const sectionName = (d: Decision) => SHORT[d.key] ?? d.label;
