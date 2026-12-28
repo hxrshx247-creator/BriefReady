@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import type { ReviewRequest, ReviewResponse } from "../api/client";
 import { errorText } from "../App";
 
@@ -8,17 +8,20 @@ interface Props {
 }
 
 export function Reply({ request, onReview }: Props) {
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const opener = useRef<HTMLButtonElement>(null);
   const replies = request.replies ?? [];
 
-  async function run(next: string[], clear: boolean) {
+  async function run(next: string[]) {
     setBusy(true);
     setError("");
     try {
       await onReview({ ...request, replies: next });
-      if (clear) setText("");
+      setText("");
+      setOpen(false);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -32,31 +35,51 @@ export function Reply({ request, onReview }: Props) {
     if (!text.trim()) return setError("Paste the client’s reply first.");
     if (text.length > 5000) return setError("This reply is too long. Paste up to 5,000 characters.");
     if (replies.length >= 10) return setError("You have added 10 replies. Use Edit chat to paste the full chat again.");
-    void run([...replies, text], true);
+    void run([...replies, text]);
   }
 
-  return (
-    <section className="reply" aria-labelledby="reply-title">
-      <h2 id="reply-title">Got a reply?</h2>
-      <form onSubmit={submit} noValidate>
-        <label htmlFor="reply">Paste the client’s answer. Numbered answers like “1. 25 January” are matched to the questions above.</label>
-        <textarea id="reply" rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-invalid={!!error} aria-describedby={error ? "reply-error" : undefined} />
-        {error && (
-          <p className="error" id="reply-error" role="alert">
-            {error}
-          </p>
-        )}
+  function close() {
+    setOpen(false);
+    setError("");
+    requestAnimationFrame(() => opener.current?.focus());
+  }
+
+  if (!open)
+    return (
+      <div className="reply">
         <div className="row">
-          <button className="button dark" aria-disabled={busy}>
-            {busy ? "Reviewing…" : "Add reply and review again"}
+          <button ref={opener} className="button quiet" onClick={() => setOpen(true)}>
+            Add client reply
           </button>
           {replies.length > 0 && (
-            <button type="button" className="button quiet" disabled={busy} onClick={() => void run(replies.slice(0, -1), false)}>
+            <button className="button quiet" aria-disabled={busy} onClick={() => !busy && void run(replies.slice(0, -1))}>
               Remove last reply
             </button>
           )}
         </div>
-      </form>
-    </section>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+
+  return (
+    <form className="reply reply-open" onSubmit={submit} noValidate>
+      <label htmlFor="reply">Client’s reply</label>
+      <textarea id="reply" rows={4} autoFocus value={text} placeholder={"1. 20 January tak live\n2. abhi nahi"} onChange={(e) => setText(e.target.value)} aria-invalid={!!error} aria-describedby="reply-help" onKeyDown={(e) => e.key === "Escape" && close()} />
+      <p className={error ? "error" : "hint"} id="reply-help" role={error ? "alert" : undefined}>
+        {error || "Numbered answers are matched to your questions."}
+      </p>
+      <div className="row">
+        <button className="button primary" aria-disabled={busy}>
+          {busy ? "Reviewing…" : "Review reply"}
+        </button>
+        <button type="button" className="button quiet" onClick={close}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }

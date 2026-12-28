@@ -1,134 +1,200 @@
-import { useState, type FormEvent } from "react";
-import type { Item, ReviewResponse } from "../api/client";
+import { useState, type FormEvent, type RefObject } from "react";
+import type { Decision, ReviewResponse } from "../api/client";
 import type { Edits } from "../api/draft";
-import { OPEN_VALUE, speakerName } from "../lib/briefText";
+import type { Toast } from "../App";
+import { briefText, OPEN_VALUE, speakerName, type Language } from "../lib/briefText";
+import { clock, groupReason, groupStatus, updatedByReply, type View, type ViewItem } from "../lib/view";
+import { CopyButton } from "./CopyButton";
 import { Editable } from "./Editable";
-import type { SetEdits } from "./Result";
+import { Pencil } from "./icons";
+import { LabelsDialog } from "./LabelsDialog";
+import { StatusLabel } from "./StatusLabel";
+import type { SetEdits } from "./Workspace";
 
 interface Props {
+  heading: RefObject<HTMLHeadingElement | null>;
+  client: string | null;
   review: ReviewResponse;
+  view: View;
   edits: Edits;
   setEdits: SetEdits;
+  settledBefore: number | null;
+  replies: number;
   active: string | null;
+  rowId: (itemId: string) => string;
   onShowQuote: (itemId: string) => void;
+  language: Language;
+  notify: (toast: Toast) => void;
 }
 
-const GROUPS = [
-  { status: "confirmed", title: "Confirmed", about: "The client said it. Their words are attached.", none: "Nothing is confirmed yet." },
-  { status: "unclear", title: "Unclear", about: "Mentioned, but not settled.", none: "" },
-  { status: "missing", title: "Still missing", about: "Not found in the chat. Ask before you quote.", none: "" },
-] as const;
+/** Shorter section names for the page. The copied brief keeps the server's. */
+const NAMES: Partial<Record<Decision["key"], string>> = { content: "Content", budget: "Budget" };
 
 const without = <T,>(record: Record<string, T>, key: string) => Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
 
-export function Brief({ review, edits, setEdits, active, onShowQuote }: Props) {
+export function Brief({ heading, client, review, view, edits, setEdits, settledBefore, replies, active, rowId, onShowQuote, language, notify }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
+  const others = view.items.filter((i) => i.decision === null);
+  const { settled, total } = view.readiness;
 
   const setItem = (id: string, value: string | null) => {
     setEdits((e) => ({ ...e, items: value === null ? without(e.items, id) : { ...e.items, [id]: value } }));
     setEditing(null);
   };
 
+  const row = (item: ViewItem, explain = false) => (
+    <Row
+      key={item.id}
+      id={rowId(item.id)}
+      item={item}
+      view={view}
+      explain={explain}
+      updated={updatedByReply(item, replies)}
+      editing={editing === item.id}
+      active={active === item.id}
+      onEdit={() => setEditing(item.id)}
+      onSave={(v) => setItem(item.id, v === item.value ? null : v)}
+      onReset={() => setItem(item.id, null)}
+      onCancel={() => setEditing(null)}
+      onShowQuote={() => onShowQuote(item.id)}
+    />
+  );
+
   return (
     <section className="brief" aria-labelledby="brief-title">
-      <div className="section-head">
-        <h2 id="brief-title">Editable brief</h2>
+      <div className="pane-head">
+        <h1 id="brief-title" ref={heading} tabIndex={-1}>
+          {client ? `Brief for ${client}` : "Project brief"}
+        </h1>
+        <CopyButton text={() => briefText(review, edits, language)} notify={notify}>
+          Copy brief
+        </CopyButton>
       </div>
-      {GROUPS.map((g) => {
-        const items = review.items.filter((i) => i.status === g.status);
-        if (!items.length && !g.none) return null;
+      <p className="brief-note">
+        {settledBefore !== null && (
+          <strong>
+            {settledBefore === settled ? `Still ${settled} of ${total} settled after this reply.` : `From ${settledBefore} to ${settled} of ${total} settled after this reply.`}
+          </strong>
+        )}{" "}
+        Select a value to edit it. <LabelsDialog />
+      </p>
+
+      {view.decisions.map((d, i) => {
+        const items = view.items.filter((it) => it.decision === d.key);
+        const status = groupStatus(items);
+        const reason = groupReason(items, view);
         return (
-          <div className="group" key={g.status}>
-            <div className="group-head">
-              <h3>
-                <span className={`pill ${g.status}`}>{g.title}</span>
-              </h3>
-              <p>{items.length ? g.about : g.none}</p>
+          <section className="decision" key={d.key} aria-labelledby={`decision-${d.key}`}>
+            <span className="number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div className="decision-body">
+              <div className="decision-head">
+                <h2 id={`decision-${d.key}`}>{NAMES[d.key] ?? d.label}</h2>
+                <StatusLabel key={status} status={status} />
+              </div>
+              <p className="reason fade" key={reason}>
+                {reason}
+              </p>
+              <ul className="items">{items.map((it) => row(it))}</ul>
             </div>
-            <ul className="items">
-              {items.map((item) => (
-                <Line
-                  key={item.id}
-                  item={item}
-                  review={review}
-                  edit={edits.items[item.id]}
-                  editing={editing === item.id}
-                  active={active === item.id}
-                  onEdit={() => setEditing(item.id)}
-                  onSave={(v) => setItem(item.id, v)}
-                  onCancel={() => setEditing(null)}
-                  onShowQuote={() => onShowQuote(item.id)}
-                />
-              ))}
-            </ul>
-          </div>
+          </section>
         );
       })}
-      <AddedLines edits={edits} setEdits={setEdits} />
+
+      <section className="decision plain" aria-labelledby="also-title">
+        <div className="decision-body">
+          <h2 id="also-title">Also noted</h2>
+          <p className="reason">{others.length || edits.addedItems.length ? "Useful to know, but not part of the six decisions." : "Nothing else in the chat. Add anything you agreed elsewhere."}</p>
+          <ul className="items">
+            {others.map((it) => row(it, true))}
+            {edits.addedItems.map((i) => (
+              <li className="item" key={i.id}>
+                <p className="item-label">{i.label}</p>
+                <p className="value-text">{i.value}</p>
+                <p className="yours">Added by you</p>
+                <button className="link" aria-label={`Remove ${i.label}`} onClick={() => setEdits((e) => ({ ...e, addedItems: e.addedItems.filter((x) => x.id !== i.id) }))}>
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+          <AddLine setEdits={setEdits} />
+        </div>
+      </section>
     </section>
   );
 }
 
-interface LineProps {
-  item: Item;
-  review: ReviewResponse;
-  edit: string | undefined;
+interface RowProps {
+  id: string;
+  item: ViewItem;
+  view: View;
+  explain: boolean;
+  updated: boolean;
   editing: boolean;
   active: boolean;
   onEdit: () => void;
-  onSave: (value: string | null) => void;
+  onSave: (value: string) => void;
+  onReset: () => void;
   onCancel: () => void;
   onShowQuote: () => void;
 }
 
-function Line({ item, review, edit, editing, active, onEdit, onSave, onCancel, onShowQuote }: LineProps) {
-  const edited = edit !== undefined;
+function Row({ id, item, view, explain, updated, editing, active, onEdit, onSave, onReset, onCancel, onShowQuote }: RowProps) {
+  const disputed = item.reason.code === "contradiction" && item.evidence.length > 1;
+  const shown = item.edit ?? item.value;
   return (
-    <li className="item" data-active={active}>
-      <div className="item-top">
-        <div className="item-main">
-          <p className="item-label">{item.label}</p>
-          {editing ? (
-            <Editable label={item.label} start={edit ?? item.value ?? ""} onSave={(v) => onSave(v === item.value ? null : v)} onCancel={onCancel} />
-          ) : (
-            <p className="item-value" data-open={!edited && !item.value}>
-              {edit ?? item.value ?? OPEN_VALUE}
-              {edited && <span className="yours">Added by you</span>}
-            </p>
-          )}
-          {edited && !editing && (
-            <p className="item-note">
-              {item.value ? `The client’s words say: ${item.value}. ` : ""}
-              <button className="link" onClick={() => onSave(null)}>
-                {item.value ? "Use the client’s words" : "Remove my text"}
-              </button>
-            </p>
-          )}
-        </div>
-        {!editing && (
-          <button className="button quiet small" onClick={onEdit} aria-label={`Edit ${item.label}`}>
-            Edit
-          </button>
-        )}
+    <li className="item" id={id} data-active={active}>
+      <div className="item-head">
+        <p className="item-label">{item.label}</p>
+        <StatusLabel key={item.status} status={item.status} excluded={item.excluded} />
       </div>
-      {item.status === "unclear" && <p className="item-note">{item.reason.text}</p>}
-      {item.evidence.length > 0 && (
-        <button className="quote" onClick={onShowQuote} aria-pressed={active}>
-          <span className="quote-lines">
-            {item.evidence.map((e) => (
-              <span key={`${e.messageId}-${e.start}`}>
-                <b>{speakerName(review.messages.find((m) => m.id === e.messageId)!)}:</b> “{e.quote}”
-              </span>
-            ))}
-          </span>
-          <i>Show in chat</i>
+      {editing ? (
+        <Editable label={item.label} start={shown ?? ""} onSave={onSave} onCancel={onCancel} />
+      ) : (
+        <button className="value" onClick={onEdit} data-open={shown === null} aria-label={`${item.label}: ${shown ?? OPEN_VALUE}. Edit`}>
+          <span>{shown ?? OPEN_VALUE}</span>
+          <Pencil />
         </button>
+      )}
+      {!editing && item.edit !== undefined && (
+        <p className="yours">
+          Added by you.{" "}
+          {item.lostQuote && `The client’s words say: ${item.value}. `}
+          <button className="link" onClick={onReset}>
+            {item.lostQuote ? "Use the client’s words" : "Remove my text"}
+          </button>
+        </p>
+      )}
+      {updated && <p className="updated">Updated from reply</p>}
+      {explain && item.status === "unclear" && !item.lostQuote && <p className="hint">{item.reason.text}</p>}
+      {item.evidence.length > 0 ? (
+        <button className="quote" onClick={onShowQuote} aria-pressed={active}>
+          {item.evidence.map((e, i) => {
+            const m = view.messages.find((x) => x.id === e.messageId)!;
+            return (
+              <span className="quote-line" key={`${e.messageId}-${e.start}`}>
+                <span className="quote-who">
+                  {disputed && i === 0 && "Earlier, "}
+                  {disputed && i === item.evidence.length - 1 && "Later, "}
+                  {speakerName(m)}
+                  {m.time && `, ${clock(m.time)}`}
+                </span>{" "}
+                <q>{e.quote}</q>
+              </span>
+            );
+          })}
+          <span className="see">See quote</span>
+        </button>
+      ) : (
+        <p className="no-words">No client words found</p>
       )}
     </li>
   );
 }
 
-function AddedLines({ edits, setEdits }: { edits: Edits; setEdits: SetEdits }) {
+function AddLine({ setEdits }: { setEdits: SetEdits }) {
   const [adding, setAdding] = useState(false);
 
   function add(event: FormEvent<HTMLFormElement>) {
@@ -141,54 +207,28 @@ function AddedLines({ edits, setEdits }: { edits: Edits; setEdits: SetEdits }) {
     setAdding(false);
   }
 
+  if (!adding)
+    return (
+      <button className="button quiet" onClick={() => setAdding(true)}>
+        Add a line
+      </button>
+    );
   return (
-    <div className="group">
-      {edits.addedItems.length > 0 && (
-        <ul className="items">
-          {edits.addedItems.map((i) => (
-            <li className="item" key={i.id}>
-              <div className="item-top">
-                <div className="item-main">
-                  <p className="item-label">{i.label}</p>
-                  <p className="item-value">
-                    {i.value}
-                    <span className="yours">Added by you</span>
-                  </p>
-                </div>
-                <button
-                  className="button quiet small"
-                  aria-label={`Remove ${i.label}`}
-                  onClick={() => setEdits((e) => ({ ...e, addedItems: e.addedItems.filter((x) => x.id !== i.id) }))}
-                >
-                  Remove
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {adding ? (
-        <form className="add-line" onSubmit={add}>
-          <label>
-            Topic
-            <input name="label" required autoFocus maxLength={60} />
-          </label>
-          <label>
-            Details
-            <input name="value" required maxLength={300} />
-          </label>
-          <div className="row">
-            <button className="button primary small">Add</button>
-            <button type="button" className="button quiet small" onClick={() => setAdding(false)}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <button className="button quiet" onClick={() => setAdding(true)}>
-          Add a line to the brief
+    <form className="add-line" onSubmit={add} onKeyDown={(e) => e.key === "Escape" && setAdding(false)}>
+      <label>
+        Topic
+        <input name="label" required autoFocus maxLength={60} />
+      </label>
+      <label>
+        Details
+        <input name="value" required maxLength={300} />
+      </label>
+      <div className="row">
+        <button className="button primary">Add</button>
+        <button type="button" className="button quiet" onClick={() => setAdding(false)}>
+          Cancel
         </button>
-      )}
-    </div>
+      </div>
+    </form>
   );
 }

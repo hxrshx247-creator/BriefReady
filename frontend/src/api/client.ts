@@ -7,6 +7,7 @@ export type ReviewRequest = Schemas["ReviewRequest"];
 export type ReviewResponse = Schemas["ReviewResponse"];
 export type HealthResponse = Schemas["HealthResponse"];
 export type Message = Schemas["Message"];
+export type Decision = Schemas["Decision"];
 export type Item = Schemas["Item"];
 export type Span = Schemas["Span"];
 export type Question = Schemas["Question"];

@@ -3,9 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#202c5b" />
+    <meta name="theme-color" content="#f8f5ed" />
     <meta name="description" content="Paste a client chat. See what is confirmed, what is unclear and what to ask before you quote a price." />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script>
+      // Before the first paint, so a dark screen never flashes white.
+      let theme;
+      try { theme = localStorage.getItem("briefready.theme"); } catch {}
+      document.documentElement.dataset.theme = theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
     <title>BriefReady</title>
   </head>
   <body>
