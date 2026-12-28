@@ -1,4 +1,4 @@
-/* Base, controls and landing. Tokens are in tokens.css, the other screens in setup.css and review.css. */
+/* What every screen shares: base, controls, labels, top bar, dialog. Tokens are in tokens.css, each screen in its own file. */
 @import "./tokens.css";
 
 :root {
@@ -49,16 +49,16 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; }
 .icon-button:hover { background: var(--hover); }
 .icon-button .icon { width: 20px; height: 20px; }
-input:not([type="radio"], [type="checkbox"]), textarea {
-  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--outline); background: var(--sheet); font-size: 16px; line-height: 24px;
+input:not([type="radio"], [type="checkbox"], [type="range"]), textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--control); background: var(--raised); font-size: 16px; line-height: 24px;
 }
 textarea { display: block; resize: vertical; }
 ::placeholder { color: var(--muted); opacity: 1; }
-input[type="checkbox"] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0; border: 1px solid var(--outline); background: var(--sheet); cursor: pointer; }
-input[type="checkbox"]:checked { border-color: var(--cobalt); background: var(--cobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m3 8.5 3.25 3.25L13 5'/%3E%3C/svg%3E"); }
+input[type="checkbox"] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0; border: 1px solid var(--control); background: var(--raised); cursor: pointer; }
+input[type="checkbox"]:checked { border-color: var(--blue); background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m3 8.5 3.25 3.25L13 5'/%3E%3C/svg%3E"); }
 input[type="radio"] { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--control); border-radius: 50%; background: var(--raised); cursor: pointer; }
 input[type="radio"]:checked { border: 6px solid var(--blue); background: #fff; }
-input:not([type="radio"], [type="checkbox"]):hover, textarea:hover { border-color: var(--ink); }
+input:not([type="radio"], [type="checkbox"], [type="range"]):hover, textarea:hover { border-color: var(--ink); }
 .copy-words { display: grid; }
 .copy-words > span { grid-area: 1 / 1; opacity: 0; transition: opacity 150ms; }
 .copy-words > [data-on="true"] { opacity: 1; }
@@ -69,8 +69,8 @@ input:not([type="radio"], [type="checkbox"]):hover, textarea:hover { border-colo
   border: 1px solid transparent; font: 600 13px/22px var(--body); white-space: nowrap; animation: fade 200ms var(--ease);
 }
 .label .icon { width: 12px; height: 12px; margin-left: -2px; }
-.confirmed:is(.label, .square, .field) { background: var(--blue); color: #fff; }
-.unclear:is(.label, .square, .field) { background: var(--yellow); color: var(--on-yellow); }
+.confirmed:is(.label, .square) { background: var(--blue); color: #fff; }
+.unclear:is(.label, .square) { background: var(--yellow); color: var(--on-yellow); }
 .missing:is(.label, .square) { border: 1px dashed var(--ink); }
 .square { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius); font: 600 13px/18px var(--body); font-variant-numeric: tabular-nums; }
 .square .icon { width: 12px; height: 12px; }
@@ -83,27 +83,8 @@ input:not([type="radio"], [type="checkbox"]):hover, textarea:hover { border-colo
 .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 700 var(--t-20); letter-spacing: -0.02em; }
 .fade { animation: fade 150ms; }
 
-/* ---------- landing ---------- */
-.landing-top { width: 100%; max-width: calc(1200px + 2 * var(--margin)); margin: 0 auto; padding: 40px var(--margin); }
-.landing h1 { font-size: 40px; line-height: 40px; font-weight: 700; letter-spacing: -0.04em; }
-.lead { margin-top: 24px; max-width: 52ch; }
-.landing-actions { display: grid; gap: 12px; margin-top: 24px; }
-.fields { display: grid; }
-.field { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 24px var(--margin); }
-.field.missing { border: 1px dashed var(--outline); margin: 16px; padding: 24px 16px; }
-.who { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; }
-.field .tag { color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
-.said blockquote, .silence { margin-top: 12px; font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
-.doubt { display: inline-block; border-left: 6px solid var(--coral); padding-left: 12px; }
-.field .label { background: var(--ink); color: var(--paper); border-color: transparent; }
-.field.missing .label { background: none; color: var(--ink); border-color: var(--ink); }
-.field.confirmed .label { background: #fff; color: #1f45d6; }
-.field.unclear .label { background: var(--on-yellow); color: #fff; }
-.became { display: flex; justify-content: space-between; align-items: end; gap: 16px; border-top: 1px solid currentColor; padding-top: 12px; font-size: 13px; line-height: 20px; }
-.became strong { display: block; font-size: 16px; line-height: 24px; font-weight: 600; }
-
 /* ---------- dialog and toast ---------- */
-.dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-top: 4px solid var(--ink); background: var(--sheet); color: var(--ink); }
+.dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-top: 4px solid var(--ink); background: var(--raised); color: var(--ink); }
 .dialog[open] { animation: slide 200ms var(--ease); }
 .dialog::backdrop { background: rgb(17 19 24 / 0.6); }
 .dialog-body { padding: 24px; display: grid; gap: 16px; }
@@ -117,30 +98,10 @@ input:not([type="radio"], [type="checkbox"]):hover, textarea:hover { border-colo
 /* ---------- widths ---------- */
 @media (max-width: 767px) {
   .bar-inner { gap: 12px; }
-  .landing-actions .button { width: 100%; }
 }
 @media (min-width: 768px) {
   :root { --margin: 32px; }
   .phone-only, .tab-questions { display: none; }
-  .landing { display: grid; grid-template-rows: auto minmax(240px, 1fr); min-height: calc(100dvh - var(--bar)); }
-  .landing h1 { font-size: min(9.6vw, 17dvh, 120px); line-height: 0.9; margin-left: -0.04em; }
-  .landing-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 48px; align-items: end; }
-  .landing h1 { grid-column: 1 / -1; }
-  .lead { margin: 0; font-size: 20px; line-height: 28px; align-self: start; }
-  .landing-actions { margin: 0; align-self: start; }
-  .fields { grid-template-columns: 5fr 4fr 3fr; }
-  .field { padding: 24px; }
-  .field.missing { margin: 0; padding: 23px; border-width: 1px 0 0; }
-  .became { flex-direction: column; align-items: start; gap: 8px; }
-}
-@media (min-width: 1024px) {
-  .landing-actions { grid-template-columns: auto auto; justify-content: start; }
-  .landing-actions .button { padding-inline: 20px; }
-  .landing-actions > :is(.hint, .error) { grid-column: 1 / -1; }
-  /* The colour fields run to both edges, while their text keeps the page grid. */
-  .field.confirmed { padding-left: max(var(--margin), calc(50vw - 600px)); }
-  .field.missing { padding-right: max(var(--margin), calc(50vw - 600px)); }
-  .said blockquote, .silence { font-size: 32px; line-height: 36px; }
 }
 
 /* ---------- motion ---------- */

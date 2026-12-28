@@ -35,20 +35,10 @@
   --radius: 2px;
   --bar: 56px;
   --margin: 16px;
-  --gutter: 24px;
   --fast: 150ms;
   --slow: 250ms;
   --ease: cubic-bezier(0, 0, 0.2, 1);
 
-  /* Names the landing and setup screens still use. They go when those screens are redrawn. */
-  --sheet: var(--raised);
-  --outline: var(--control);
-  --cobalt: var(--blue);
-  --coral: var(--ink);
-  --violet: var(--muted);
-  --navy: var(--on-yellow);
-  --press: var(--ink);
-  --on-press: var(--paper);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
