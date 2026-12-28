@@ -5,7 +5,7 @@ import ready from "../../../contract/fixtures/coaching-ready.json";
 import replied from "../../../contract/fixtures/sweet-shop-reply.json";
 import shop from "../../../contract/fixtures/sweet-shop.json";
 import { briefText, checklistText } from "./briefText";
-import { applyEdits, clock, groupReason, groupStatus, isSameChat, sourceTag, tallyText, unreadText, updatedByReply } from "./view";
+import { applyEdits, changedLabels, clock, groupReason, groupStatus, isSameChat, sourceTag, tallyText, unreadText, updatedByReply } from "./view";
 
 const load = (f: { review: unknown }) => f.review as ReviewResponse;
 const groups = (review: ReviewResponse, edits = emptyEdits()) => {
@@ -81,6 +81,13 @@ describe("counts and notes", () => {
   it("counts every point by its label", () => {
     expect(tallyText(load(shop).items)).toBe("2 confirmed, 4 unclear, 5 missing");
     expect(tallyText(load(replied).items)).toBe("9 confirmed, 0 unclear, 2 missing");
+  });
+
+  it("lists the points a reply changed, with their old label", () => {
+    const changed = changedLabels(load(shop).items, load(replied).items);
+    expect(changed).toHaveLength(7);
+    expect(changed.filter((c) => c.was === "unclear")).toHaveLength(4);
+    expect(changedLabels(load(shop).items, load(shop).items)).toEqual([]);
   });
 
   it("names what could not be read", () => {

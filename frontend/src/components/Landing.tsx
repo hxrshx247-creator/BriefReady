@@ -38,7 +38,7 @@ export function Landing({ busy, onStart, onSample }: Props) {
         <ul className="proof" aria-label="How three parts of a chat become a brief">
           <li>
             <q>Home, menu aur contact page chahiye</q>
-            <p>Pages: Home, Menu, Contact</p>
+            <p>Page list: Home, Menu, Contact</p>
             <Status status="confirmed" />
           </li>
           <li>

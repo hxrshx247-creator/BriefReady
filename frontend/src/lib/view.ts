@@ -118,6 +118,12 @@ export function tally(items: { status: Status }[]) {
   return n;
 }
 
+/** The points whose label a reply changed, in the order of the brief. */
+export function changedLabels(before: Pick<ViewItem, "id" | "status">[], now: Pick<ViewItem, "id" | "status">[]) {
+  const was = new Map(before.map((i) => [i.id, i.status]));
+  return now.flatMap((i) => (was.has(i.id) && was.get(i.id) !== i.status ? [{ id: i.id, was: was.get(i.id)! }] : []));
+}
+
 export const tallyText = (items: { status: Status }[]) => {
   const n = tally(items);
   return `${n.confirmed} confirmed, ${n.unclear} unclear, ${n.missing} missing`;

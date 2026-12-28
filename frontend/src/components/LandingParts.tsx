@@ -41,7 +41,7 @@ const CHAT = [
 
 /** `at`: the message after which the row can be judged. */
 const ROWS: { name: string; why: string; status: Item["status"]; at: number }[] = [
-  { name: "Pages and features", why: "“Dekhte hain” is not a yes", status: "unclear", at: 3 },
+  { name: "Pages and features", why: "Page list agreed, online ordering still unclear", status: "unclear", at: 3 },
   { name: "Content", why: "Photos agreed, text not discussed", status: "unclear", at: 4 },
   { name: "Deadline", why: "“Kal tak ho jayega?” was asked, not settled", status: "unclear", at: 4 },
   { name: "Domain and hosting", why: "Hosting was your offer", status: "unclear", at: 5 },

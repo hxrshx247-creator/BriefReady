@@ -25,8 +25,8 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .icon { width: 16px; height: 16px; flex: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
-.hint { color: var(--muted); font: var(--t-15); }
-.error { color: var(--error); font: 500 var(--t-15); }
+.hint { color: var(--muted); font: var(--t-16); }
+.error { color: var(--error); font: 500 var(--t-16); }
 
 /* ---------- controls: filled, outlined, plain ---------- */
 .button {
@@ -66,15 +66,15 @@ input:not([type="radio"], [type="checkbox"], [type="range"]):hover, textarea:hov
 /* ---------- status: always a sign and a word ---------- */
 .label {
   display: inline-flex; align-items: center; gap: 4px; flex: none; height: 28px; padding: 0 8px; border-radius: var(--radius);
-  border: 1px solid transparent; font: 600 15px/24px var(--body); white-space: nowrap; animation: fade 200ms var(--ease);
+  border: 1px solid transparent; font: 600 16px/24px var(--body); white-space: nowrap; animation: fade 200ms var(--ease);
 }
 .label .icon { width: 12px; height: 12px; margin-left: -2px; }
 .confirmed:is(.label, .square) { background: var(--blue); color: #fff; }
 .unclear:is(.label, .square) { background: var(--yellow); color: var(--on-yellow); }
 .missing:is(.label, .square) { border: 1px dashed var(--ink); }
-.square { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius); font: 600 15px/18px var(--body); font-variant-numeric: tabular-nums; }
+.square { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius); font: 600 16px/18px var(--body); font-variant-numeric: tabular-nums; }
 .square .icon { width: 12px; height: 12px; }
-.tag { font: 600 15px/22px var(--body); font-variant-numeric: tabular-nums; }
+.tag { font: 600 16px/22px var(--body); font-variant-numeric: tabular-nums; }
 
 /* ---------- top bar ---------- */
 .bar { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--ink); }
